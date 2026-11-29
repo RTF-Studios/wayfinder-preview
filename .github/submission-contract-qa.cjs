@@ -18,10 +18,12 @@ function changed(){
 }
 const master='templates/wayfinder-master.html',gold='CS/2090106.html';
 const UPCOMING={
- Tech:['3050101','3050102','3050103','3050104','3050105','3050106','3050107','3050201','3050202','3050203','3050204','3050205','3050206','3050207','3050208','3050209','3050210','3050211','3050212'],
+ Tech:['3050101','3050102','3050103','3050104','3050105','3050106','3050201','3050202','3050203','3050204','3050205','3050206','3050207','3050208','3050209','3050210','3050211','3050212'],
  CS:['2090105','2090106','2090201','2090202','2090203','2090204','2090205','2090206','2090207','2090208','2090209','2090210'],
  AAVTC:['1040101','1040102','1040103','1040104','1040105','1040201','1040202','1040203','1040204','1040205']
 };
+// Participation-only bonus studios are not graded and do not have Collector submissions. Verify their identity separately.
+const participationOnly=['Tech/3050107.html'];
 const allUpcoming=Object.entries(UPCOMING).flatMap(([course,ids])=>ids.map(id=>course+'/'+id+'.html'));
 
 const canonical=fs.readFileSync(path.join(root,master),'utf8');
