@@ -7,6 +7,8 @@ const source=JSON.parse(fs.readFileSync(path.join(dir,'source-copy.json'))),iden
 source.curriculumReviews={'3050201':require('./fixtures/m2-review-fixtures.cjs').pilotReview(C.extractLesson(source,'3050201'))};
 const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 const original=fs.readFileSync(path.join(base,'original.html.txt')),master=fs.readFileSync(path.join(root,'templates/wayfinder-master.html'));
+// The current Tech lesson was intentionally rebuilt; preserve its bytes without requiring equality to retired fixture HTML.
+const canonicalPath=path.join(root,'Tech/3050201.html'),canonicalBefore=fs.readFileSync(canonicalPath);
 assert.equal(sha(original),'7471096fba1388814b6330f6ac4baca5b57f7ce72601aeb3846816caf4679b41');assert.deepEqual(original,fs.readFileSync(path.join(base,'original.html.txt')));
 const record=C.extractLesson(source,'3050201'),q=record.payload.evidence.graded.items[0];
 assert.equal(q.fullKey,'305020130059');assert.equal(q.parts.length,1);assert.equal(q.parts[0].answerType,'short_text');
@@ -28,7 +30,7 @@ fs.writeFileSync(output,original);r=run();assert.notEqual(r.status,0);assert.dee
 fs.writeFileSync(ids,JSON.stringify(identities));const bad=JSON.parse(JSON.stringify(source));
 // Mutate through the typed payload rather than relying on whitespace in its serialization.
 const invalidPayload=JSON.parse(JSON.stringify(record.payload));invalidPayload.evidence.graded.items[0].parts[0].acceptedAnswers=[];bad.tabs[0].text=native+'\n:::lesson 3050201\n'+Object.entries(invalidPayload).map(([k,v])=>':::'+k+'\n'+JSON.stringify(v)).join('\n')+'\n:::endlesson\n';fs.writeFileSync(src,JSON.stringify(bad));r=run();assert.notEqual(r.status,0);assert.match(r.stderr,/M1/);assert.deepEqual(fs.readFileSync(output),original);fs.writeFileSync(src,JSON.stringify(source));r=run();assert.equal(r.status,0,r.stderr);fs.writeFileSync(path.join(temp,'original.html'),original);
-assert.deepEqual(fs.readFileSync(path.join(root,'Tech/3050201.html')),original);assert.deepEqual(fs.readFileSync(path.join(root,'templates/wayfinder-master.html')),master);
+assert.deepEqual(fs.readFileSync(canonicalPath),canonicalBefore);assert.deepEqual(fs.readFileSync(path.join(root,'templates/wayfinder-master.html')),master);
 const result={status:'PASS',scope:'isolated production native bridge with F1 and M1',question:q.fullKey,responseFields:1,answerType:'short_text',promptAndRubric:'verbatim',negativeBuilds:negatives+2,failedBuildPreservesOriginal:true,failedBuildPreservesPreviousBuild:true,masterEngineAndCSS:'unchanged',canonicalWrites:0,originalSha256:sha(original),outputSha256:sha(fs.readFileSync(output)),browser:'UNTESTED by this script',contentAndLayoutComparison:'separate comparison required'};
 if(process.env.M1B_RESULTS_PATH)fs.writeFileSync(process.env.M1B_RESULTS_PATH,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 if(!process.env.M1B_PILOT_DIR)fs.rmSync(temp,{recursive:true,force:true});
