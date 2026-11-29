@@ -125,7 +125,7 @@ jobs:
           let runtime=true;const base=process.env.BASE_SHA;
           if(base&& !/^0+$/.test(base))try{
             const names=cp.execFileSync('git',['diff','--name-only',base,'HEAD'],{encoding:'utf8'}).trim().split('\n');
-            runtime=names.some(p=>/^(?:templates\/|assets\/shared\/|(?:Tech|CS|AAVTC)\/.*\.html$|scripts\/wayfinder-(?:record-renderer|presentation)|\.github\/(?:submission-contract-qa|guide-identity-qa|wayfinder-destination-entries|.*browser|tech-prototype|cs-part2-qa|wayfinder-qa|master-qa))/.test(p));
+            runtime=names.some(p=>/^(?:templates\/|assets\/shared\/|(?:Tech|CS|AAVTC)\/.*\.html$|scripts\/wayfinder-(?:record-renderer|presentation)|\.github\/workflows\/wayfinder-qa\.yml$|\.github\/(?:submission-contract-qa|guide-identity-qa|wayfinder-destination-entries|.*browser|tech-prototype|cs-part2-qa|wayfinder-qa|master-qa))/.test(p));
           }catch{runtime=true;}
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'runtime='+runtime+'\n');
           JS
