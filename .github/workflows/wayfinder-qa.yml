@@ -28,6 +28,7 @@ on:
       - '.github/submission-contract-qa.cjs'
       - '.github/wayfinder-destination-entries.cjs'
       - '.github/test-tech-prototype-native-binding.cjs'
+      - '.github/future-favicon-qa.cjs'
       - '.github/guide-identity-qa.cjs'
       - '.github/tech-prototype-*'
       - '.github/cs-part2-qa.cjs'
@@ -65,6 +66,7 @@ on:
       - '.github/submission-contract-qa.cjs'
       - '.github/wayfinder-destination-entries.cjs'
       - '.github/test-tech-prototype-native-binding.cjs'
+      - '.github/future-favicon-qa.cjs'
       - '.github/guide-identity-qa.cjs'
       - '.github/tech-prototype-*'
       - '.github/cs-part2-qa.cjs'
@@ -115,6 +117,11 @@ jobs:
         run: python -m pip install beautifulsoup4==4.15.0
       - name: Prove production builders block invalid identities before HTML
         run: node scripts/test-wayfinder-identity.cjs
+      - name: Reject wrong favicon in newly built or modified Wayfinders
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: node .github/future-favicon-qa.cjs
       - name: Reuse proven runtime checks for curriculum-only changes
         id: scope
         env:
