@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, '..');
 const sourcePath = 'assets/shared/rtf-compass-favicon.svg';
 const masterPath = 'templates/wayfinder-master.html';
 const dayPath = /^(Tech|CS|AAVTC)\/\d{7}\.html$/;
-const original = fs.readFileSync(path.join(root, sourcePath), 'utf8').trim();
+const original = fs.readFileSync(path.join(root, sourcePath), 'utf8');
 const expectedIcon = 'https://rtf-studios.github.io/wayfinder-preview/' + sourcePath;
 const master = fs.readFileSync(path.join(root, masterPath), 'utf8');
 
@@ -27,7 +27,7 @@ function inspect(file, html) {
     else {
       const b64 = href.slice('data:image/svg+xml;base64,'.length);
       if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(b64)) problems.push('favicon base64 is invalid');
-      else if (Buffer.from(b64, 'base64').toString('utf8').trim() !== original) problems.push('favicon differs from assets/shared/rtf-compass-favicon.svg');
+      else if (Buffer.from(b64, 'base64').toString('utf8') !== original) problems.push('favicon differs from assets/shared/rtf-compass-favicon.svg');
     }
   }
   return problems.map(x=>file+': '+x);
@@ -53,7 +53,7 @@ function changedFiles(){
 }
 function main(){
   selfTest();
-  assert.ok(original.startsWith('<svg') && original.includes('</svg>'), 'approved SVG source missing or malformed');
+  assert.ok(original.trimStart().startsWith('<svg') && original.includes('</svg>'), 'approved SVG source missing or malformed');
   assert.ok(master.includes('<title>RTF Learning Guide</title>'), 'master tab title incorrect');
   assert.ok(master.includes('type="image/svg+xml" href="'+expectedIcon+'"'), 'master favicon must reference approved source');
   const args = process.argv.slice(2);
