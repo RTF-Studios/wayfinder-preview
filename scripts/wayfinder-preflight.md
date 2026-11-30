@@ -1,5 +1,17 @@
 # Wayfinder build gate — one submission contract
 
+## Blocking teaching-before-testing curriculum checklist (Captain GO 2026-11-30)
+
+This gate applies to **every new or rebuilt regular Tech, CS, and AAVTC Learning Guide** BEFORE assembling or approving the HTML, regardless of whether existing automated submission tests pass. It is a substantive **manual curriculum/content verification**, not a keyword test. Preserve existing published guides, student responses and identities unless separately authorized.
+
+- [ ] **Group Read:** A distinct brief, student-leader-accessible read-aloud introduces today's topic, supported by accessible discussion prompts. The Group Read does **not** replace the independent LEARN section.
+- [ ] **Independent LEARN / Textbook:** A separate clearly titled, substantive, independently usable study section teaches today's vocabulary, concepts, mechanisms, assessed tool skills and WHY, without requiring a live teacher, earlier lessons, or external links. Include concrete explained examples, authentic real-world contexts, and relevant historical development, varied applications and future implications. Depth must serve the day's objective, not become filler or the answer key.
+- [ ] **Question-after-instruction:** The LEARN/Textbook instruction for each assessed concept or tool skill appears **before the question**. Nothing introduced only in later PERFORM steps can be assessed by an earlier question. For Q2 after PERFORM, the operation must be introduced in the prior LEARN and demonstrated/practiced before Q2.
+- [ ] **Today's taught content is sufficient:** For every answer part, a student relying only on preceding content **in this day's guide** (not past lessons, an instructor or outside knowledge) can reason to an accurate answer. Other days may add context; no scored prerequisite may depend on them. Questions require application/reasoning rather than copying a provided answer. Visuals must unambiguously show the claimed relationships.
+- [ ] **One-to-one evidence map:** In the Day Master Outline, map each registered question key and part (A/B/C etc.) to (1) exact assessed concept/operation, (2) relevant preceding independent LEARN explanation, (3) preceding illustrated example and tool practice where applicable, and (4) student-visible question location. Inspect the actual rendered HTML to prove sequence and adequate content. Missing or backwards coverage is **FAIL / HOLD**, even if HTML/JS/submission QA succeeds.
+
+If the map fails, independently repair future teaching or UNUSED question drafts within approved scope before generating, publishing or releasing HTML. Do not silently revise previously used rubrics, student responses or grades. WF-01 owns the curriculum and mapping; WF-02 implements the two resources and order; WF-03 verifies teaching alignment before READY.
+
 **Canonical reference:** `templates/wayfinder-master.html`; working test example `CS/2090106.html`.
 
 Every submission (mastery, assessment section, Warm-Up, TEKS Temperature, Creative Studio) uses **exactly two buttons and one read-only purple preview**.
