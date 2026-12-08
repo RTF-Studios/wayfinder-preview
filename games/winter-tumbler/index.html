@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.37</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.38</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101c35;color:#fff;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:650px;margin:auto;padding:10px}h1{margin:0;font-size:24px;letter-spacing:2px}canvas{display:block;width:100%;max-height:75dvh;object-fit:contain;background:#172849;border-radius:16px;touch-action:none}button{background:#29476b;color:white;border:1px solid #87b3cc;border-radius:15px;font:bold 18px system-ui;padding:12px 24px;touch-action:none;user-select:none}button:active{background:#bc4255}.controls{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.controls div{display:flex;gap:5px}.controls button{padding:12px 10px;min-width:42px;font-size:15px}.controls{gap:5px}small{color:#acd0e6}
-#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.37</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
+#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.38</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d'),W=480,H=700;
 let p,boxes,cookies,sparks,stage=1,cam,peak,goal,clock=0,state='intro',held={},buffer=0,fallLimit,score=0,attemptScore=0,seed=1,shake=0,flash=0;
@@ -37,7 +37,7 @@ function setup(retry=false){
 config=difficulty(stage);held={};document.getElementById('levelmenu').hidden=true;document.getElementById('playarea').hidden=false;document.getElementById('shop').hidden=true;
 
 if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;
-levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;fastFall=0;elfClock=config.enemies?config.interval-300:0;stolen=0;bumpCooldown=0;cam=-480;peak=0;fallLimit=550;goal=-config.height-36;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-110;lastRouteY=0;
+levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];frostShots=[];fallAnim=0;fastFall=0;elfClock=config.enemies?config.interval-300:0;stolen=0;bumpCooldown=0;cam=-480;peak=0;fallLimit=550;goal=-config.height-36;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-110;lastRouteY=0;
 p={x:240,y:-36,vx:0,vy:2.5,air:0,stamina:100,reserve:0,recharge:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0,knock:0,charge:0,charging:false,jumpPower:0,aim:0,launchAim:0,stunt:0,stuntLen:1,stuntType:0,land:0,trail:[],impacts:[]};
 boxes.push(box(240,0,116,52,2.9));p.ground=boxes[0];
 nextRow=-routeGap();while(goal+config.finalGap<=nextRow){spawnRow(nextRow);nextRow-=routeGap()}
@@ -64,7 +64,7 @@ if(config.combo&&gap%2===1){const n=config.combo;for(let i=1;i<=n;i++){let t=i/(
 lastRouteY=y;
 }
 
-let elfClock=0,stolen=0,bumpCooldown=0;
+let elfClock=0,stolen=0,bumpCooldown=0,frostShots=[];
 let regular=0,rowIndex=0,lastRouteY=0;
 let gifts=0,missed=0, giftTotal=0,gold=[],fallAnim=0,fastFall=0;
 let wind=0, cookieMessage="NOM! +1 AIR JUMP";
@@ -101,7 +101,7 @@ function inputJump(){if(state==='briefing'){state='play';held={};return}if(state
 function releaseJump(cancel=false){if(!p.charging)return;p.charging=false;if(!cancel&&state==='play'&&(p.ground||p.coyote)){p.jumpPower=chargePower(p.charge);p.launchAim=p.aim;buffer=14}p.charge=0}
 function spawnElf(){
  const x=p.x<240?465:15;
- boxes.push({elf:true,x,y:p.y-90,attackDir:x<p.x?1:-1,attackWait:35,w:46,h:18,half:23,depth:9,speed:4,angle:0,spin:0,drift:0,dx:0,age:0,leaving:false,defeated:false,phase:rand()*6.28});
+ boxes.push({elf:true,x,y:p.y-90,attackDir:x<p.x?1:-1,attackWait:Math.round(between(180,300)),frost:stage>=11&&(boxes.filter(b=>b.elf&&!b.leaving).length%2===1||rand()<.5),w:46,h:18,half:23,depth:9,speed:4,angle:0,spin:0,drift:0,dx:0,age:0,leaving:false,defeated:false,phase:rand()*6.28});
 }
 function releaseElf(b,defeated){if(!b?.elf||b.leaving)return;b.leaving=true;b.defeated=defeated;b.speed=defeated?12:2;b.drift=b.x<240?-3:3;if(p.ground===b)p.ground=null}
 function damageGift(b,amount){if(!b||b.elf||b.crumbling)return;b.hp=Math.max(0,b.hp-amount);if(b.hp<.00001){b.hp=0;b.crumbling=true;b.speed=10;b.spin*=3;burst(b.x,b.y,"#ffe7a0",16)}}
@@ -127,9 +127,9 @@ if(bumpCooldown)bumpCooldown--;
 const dir=(held.right?1:0)-(held.left?1:0);
 if(dir)p.face=dir;
 wind=Math.sin(clock*.009)*.85+Math.sin(clock*.027)*.35;
-if(p.charging&&p.ground){p.aim=clamp(p.aim+dir*.022,-.70,.70);p.vx=0}else p.vx=mix(p.vx,dir*6.5+(p.ground?0:wind),p.knock?0.055:p.dodge?0.09:0.27);
+if(p.charging&&p.ground){p.aim=clamp(p.aim+dir*.022,-.70,.70);p.vx=p.ground.frozen?p.vx*.97:0}else p.vx=mix(p.vx,dir*6.5+(p.ground?0:wind),p.ground?.frozen?0.035:p.knock?0.055:p.dodge?0.09:0.27);
 if(p.stunt)p.stunt--;if(p.land)p.land--;for(const a of p.impacts)a.life--;p.impacts=p.impacts.filter(a=>a.life>0);for(const a of p.trail)a.life--;p.trail=p.trail.filter(a=>a.life>0);if(!p.ground&&Math.abs(p.vy)>8&&clock%2===0)p.trail.push({x:p.x,y:p.y,life:12});if(p.knock)p.knock--;if(p.dodge)p.dodge--;if(p.jiggle)p.jiggle--;
-if(p.ground){if(!p.ground.elf&&++p.recharge>=3){p.stamina=Math.min(100,p.stamina+10);p.recharge=0}p.coyote=5;if(p.charging&&held.jump)p.charge=Math.min(90,p.charge+1);
+if(p.ground){if(!p.ground.elf&&++p.recharge>=(p.ground.frozen?9:3)){p.stamina=Math.min(100,p.stamina+10);p.recharge=0}p.coyote=5;if(p.charging&&held.jump)p.charge=Math.min(90,p.charge+1);
 const b=p.ground;if(!b.elf&&!buffer){damageGift(b,2/3);if(b.crumbling){p.ground=null;p.coyote=0;p.charge=0;p.charging=false;}}}
 else{p.recharge=0;p.coyote=Math.max(0,p.coyote-1);p.charge=0;p.charging=false;}
 if(buffer){buffer--;if(p.ground||p.coyote){if(!spendStamina(jumpCost(p.jumpPower))){buffer=0;p.jumpPower=0}else{const power=p.jumpPower;p.jumpPower=0;stunt(power>.15?1:0);p.vy=-10.2-9.0*power+(p.ground?.speed||0)*.25;if(power>.15){const angle=p.launchAim;const launch=-p.vy;p.vx=Math.sin(angle)*launch;p.vy=-Math.cos(angle)*launch;p.dodge=24;burst(p.x,p.y+26,"#ffe7a0",18)}p.charge=0;if(p.ground){regular++;burst(p.ground.x,p.ground.y,"#c8f8ff",12);if(p.ground.elf)releaseElf(p.ground,true);else damageGift(p.ground,8+92*power*power)}p.ground=null;p.coyote=0;p.jiggle=10;buffer=0;burst(p.x,p.y+20,'#d7f4ff',8)}}else if(spendStamina(50)){stunt(2);p.vy=-13.2;p.vx=dir?dir*8.5:p.vx*.65;p.dodge=24;p.knock=0;fastFall=0;p.jiggle=12;buffer=0;burst(p.x,p.y,'#9ef4ff',20);shake=4}else buffer=0}
@@ -139,14 +139,15 @@ const prev=p.y+footBottom,prevX=p.x,prevY=p.y;
 
 for(const b of boxes){b.prevPolys=giftPolys(b);
 if(b.elf){b.age++;let ox=b.x;if(b.leaving){b.x+=b.drift;b.y+=b.speed}else{
- if(b.age>=600){releaseElf(b,false)}else{
+ if(b.age>=900){releaseElf(b,false)}else{
  const targetY=p.y+8-b.depth;
- if(b.attackWait>0){b.attackWait--;b.speed=clamp((targetY-b.y)*.08+p.vy*.5,-14,15);b.attackDir=b.x<p.x?1:-1;}
- else{b.x+=b.attackDir*(7+config.tier*.35);b.speed=clamp((targetY-b.y)*.11+p.vy*.6,-16,16);if(b.x<15||465<b.x){b.x=clamp(b.x,15,465);b.attackDir*=-1;b.attackWait=25}}
+ if(b.frost){b.speed=clamp((targetY-75-b.y)*.06+p.vy*.5,-12,14);if(--b.attackWait<=0){const targets=boxes.filter(a=>!a.elf&&!a.crumbling&&Math.abs(a.y-p.y)<300);const target=targets.sort((a,z)=>Math.abs(a.y-p.y+100)-Math.abs(z.y-p.y+100))[0];if(target)frostShots.push({x:b.x,y:b.y,target,life:90});b.attackWait=Math.round(between(240,360))}}else if(b.attackWait>0){b.attackWait--;b.speed=clamp((targetY-b.y)*.08+p.vy*.5,-14,15);b.attackDir=b.x<p.x?1:-1;}
+ else{b.x+=b.attackDir*(7+config.tier*.35);b.speed=clamp((targetY-b.y)*.11+p.vy*.6,-16,16);if(b.x<15||465<b.x){b.x=clamp(b.x,15,465);b.attackDir*=-1;b.attackWait=Math.round(between(180,300))}}
  b.y+=b.speed;
  }}b.dx=b.x-ox;continue}
 
-if(b.crumbling)b.speed=Math.min(25,b.speed+.45);b.old=b.y;b.oldDepth=b.depth;b.oldX=b.x;b.oldHalf=b.half;b.y+=b.speed;b.angle+=b.spin;let oldX=b.x;b.x+=b.drift+wind*.45+Math.sin(clock*.035+b.phase)*.35;if(b.x<b.anchor-22||b.anchor+22<b.x){b.drift=-b.drift;b.x=clamp(b.x,b.anchor-22,b.anchor+22)}b.dx=b.x-oldX;b.half=Math.abs(Math.cos(b.angle))*b.w/2+Math.abs(Math.sin(b.angle))*b.h/2;b.depth=Math.abs(Math.sin(b.angle))*b.w/2+Math.abs(Math.cos(b.angle))*b.h/2}
+if(b.frozen)b.frozen--;if(b.crumbling)b.speed=Math.min(25,b.speed+.45);b.old=b.y;b.oldDepth=b.depth;b.oldX=b.x;b.oldHalf=b.half;b.y+=b.speed;b.angle+=b.spin;let oldX=b.x;b.x+=b.drift+wind*.45+Math.sin(clock*.035+b.phase)*.35;if(b.x<b.anchor-22||b.anchor+22<b.x){b.drift=-b.drift;b.x=clamp(b.x,b.anchor-22,b.anchor+22)}b.dx=b.x-oldX;b.half=Math.abs(Math.cos(b.angle))*b.w/2+Math.abs(Math.sin(b.angle))*b.h/2;b.depth=Math.abs(Math.sin(b.angle))*b.w/2+Math.abs(Math.cos(b.angle))*b.h/2}
+for(const a of frostShots){a.life--;const dx=a.target.x-a.x,dy=a.target.y-a.y,d=Math.hypot(dx,dy);if(d<14){a.target.frozen=240;a.life=0;burst(a.x,a.y,'#9deaff',15)}else{a.x+=dx/d*9;a.y+=dy/d*9}}frostShots=frostShots.filter(a=>a.life>0&&boxes.includes(a.target));
 for(const a of cookies){a.y+=a.speed;if(!a.final)a.x=clamp(a.x+wind*.35,24,456);}
 if(p.ground){p.vy=p.ground.speed;p.x+=p.ground.dx}else{p.vy=Math.min(24,p.vy+.46);p.y+=p.vy}
 p.x=clamp(p.x+p.vx,20,W-20);
@@ -167,7 +168,7 @@ p.vy=Math.max(p.vy,b.speed);p.dodge=0;
 }else{const sign=prevX<b.x?-1:1;p.x+=sign*Math.min(14,hit.depth+.1);p.vx=b.dx}
 }}
 p.x=clamp(p.x,20,W-20);
-for(const b of boxes){if(!b.elf||b.leaving||b===p.ground||bumpCooldown)continue;if(Math.abs(p.x-b.x)<35&&Math.abs(p.y+8-(b.y+9))<24){let sign=b.attackDir;p.ground=null;p.coyote=0;p.x=clamp(p.x+sign*25,20,460);p.vx=sign*config.push;p.knock=24;p.vy=Math.max(p.vy,3);bumpCooldown=45;shake=7;burst(p.x,p.y,'#a8e5c4',7)}}
+for(const b of boxes){if(!b.elf||b.frost||b.attackWait>0||b.leaving||b===p.ground||bumpCooldown)continue;if(Math.abs(p.x-b.x)<35&&Math.abs(p.y+8-(b.y+9))<24){let sign=b.attackDir;p.ground=null;p.coyote=0;p.x=clamp(p.x+sign*25,20,460);p.vx=sign*config.push;p.knock=24;p.vy=Math.max(p.vy,3);bumpCooldown=45;shake=7;burst(p.x,p.y,'#a8e5c4',7)}}
 for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,24,456);if(Math.hypot(p.x-a.x,p.y-a.y)<27)collectGift(a);else if(boxes.some(b=>b.elf&&!b.leaving&&Math.hypot(b.x-a.x,b.y+9-a.y)<28)){a.collected=true;stolen++;missed++;burst(a.x,a.y,"#e8bb55",10)}}
 for(const a of cookies){if(!a.taken&&Math.hypot(p.x-a.x,p.y-a.y)<40){a.taken=true;const gain=Math.min(25,100-p.reserve);cookieMessage=gain?"NOM! +"+gain+" RESERVE":"NOM! RESERVES FULL";p.reserve+=gain;attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
 fallLimit=p.y+850;
@@ -216,12 +217,12 @@ for(let side of [0,1]){g.fillStyle='#294861';g.beginPath();g.moveTo(side?W:0,0);
 g.save();g.translate(Math.sin(clock*2)*shake,-cam);
 for(const b of boxes){if(b.y<cam-100||cam+H+100<b.y)continue;g.save();g.translate(b.x,b.y+b.depth);if(b.elf){g.rotate(b.defeated?clock*.13:Math.sin(clock*.1+b.phase)*.08);if(b.leaving&&!b.defeated){g.fillStyle='#e9d7b0';g.beginPath();g.arc(0,-39,28,Math.PI,2*Math.PI);g.fill();g.strokeStyle='#eee';g.lineWidth=1;g.beginPath();g.moveTo(-25,-39);g.lineTo(0,0);g.lineTo(25,-39);g.stroke()}
 g.scale(b.attackDir||1,1);
-if(!b.leaving&&b.attackWait===0){g.strokeStyle='#b8e4ff99';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(-60-k*4,-10+k*10);g.lineTo(-33,-10+k*10);g.stroke()}}
+if(!b.leaving&&!b.frost&&b.attackWait===0){g.strokeStyle='#b8e4ff99';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(-60-k*4,-10+k*10);g.lineTo(-33,-10+k*10);g.stroke()}}
 g.strokeStyle='#18242a';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(-12,2);g.lineTo(-25,-12);g.lineTo(-35,-5);g.moveTo(-12,4);g.lineTo(-25,15);g.lineTo(-35,10);g.stroke();
-rounded(-23,-10,40,20,9,'#18242a');rounded(-13,-12,21,20,5,'#31554d');rounded(-8,-10,8,16,3,'#a1b5b0');
+rounded(-23,-10,40,20,9,'#18242a');rounded(-13,-12,21,20,5,b.frost?'#368dcc':'#31554d');rounded(-8,-10,8,16,3,'#a1b5b0');
 g.strokeStyle='#18242a';g.lineWidth=8;g.beginPath();g.moveTo(8,0);g.lineTo(16,-15);g.lineTo(29,-13);g.moveTo(8,3);g.lineTo(16,15);g.lineTo(29,13);g.stroke();
-ellipse(23,0,14,12,'#17242b');g.fillStyle='#91d5a6';g.beginPath();g.moveTo(15,-7);g.lineTo(9,-19);g.lineTo(24,-8);g.fill();g.beginPath();g.moveTo(15,7);g.lineTo(9,19);g.lineTo(24,8);g.fill();rounded(18,-6,16,9,3,'#a6dfae');ellipse(25,-2,2,2,'#18242a');ellipse(31,-2,2,2,'#18242a');g.strokeStyle='#d84459';g.lineWidth=4;g.beginPath();g.moveTo(12,7);g.lineTo(-9,12+Math.sin(clock*.2)*5);g.stroke();g.restore();continue}g.rotate(b.angle);g.translate(0,-b.h/2);if(b.hp<=45&&!b.crumbling&&Math.floor(clock/10)%2===0){g.shadowColor="#fff";g.shadowBlur=20;g.globalAlpha=.6}rounded(-b.w/2,0,b.w,b.h,5,b.color);rounded(-b.w/2-3,-4,b.w+6,10,3,b.color);g.fillStyle=b.ribbon;g.fillRect(-5,-4,10,b.h+4);g.fillRect(-b.w/2,b.h*.38,b.w,6);ellipse(-7,-5,8,4,b.ribbon);ellipse(7,-5,8,4,b.ribbon);g.restore();if(!b.crumbling){const w=Math.min(68,b.w),x=b.x-w/2,y=b.y+b.depth*2+9;rounded(x-1,y-1,w+2,7,3,"#111d32");if(b.hp>0)rounded(x,y,w*b.hp/150,5,2,b.hp>82.5?"#69dfa1":b.hp>37.5?"#ffd16a":"#ff646f")}}
-for(const a of cookies)cookie(a.x,a.y);
+ellipse(23,0,14,12,b.frost?'#75cfff':'#17242b');if(!b.leaving&&b.attackWait>0&&b.attackWait<=45){g.fillStyle=b.frost?'#a6efff':'#ffcf70';g.font='bold 22px system-ui';g.fillText('!',0,-25)};g.fillStyle='#91d5a6';g.beginPath();g.moveTo(15,-7);g.lineTo(9,-19);g.lineTo(24,-8);g.fill();g.beginPath();g.moveTo(15,7);g.lineTo(9,19);g.lineTo(24,8);g.fill();rounded(18,-6,16,9,3,'#a6dfae');ellipse(25,-2,2,2,'#18242a');ellipse(31,-2,2,2,'#18242a');g.strokeStyle='#d84459';g.lineWidth=4;g.beginPath();g.moveTo(12,7);g.lineTo(-9,12+Math.sin(clock*.2)*5);g.stroke();g.restore();continue}g.rotate(b.angle);g.translate(0,-b.h/2);if(b.hp<=45&&!b.crumbling&&Math.floor(clock/10)%2===0){g.shadowColor="#fff";g.shadowBlur=20;g.globalAlpha=.6}rounded(-b.w/2,0,b.w,b.h,5,b.frozen?'#76c9ed':b.color);rounded(-b.w/2-3,-4,b.w+6,10,3,b.color);g.fillStyle=b.ribbon;g.fillRect(-5,-4,10,b.h+4);g.fillRect(-b.w/2,b.h*.38,b.w,6);ellipse(-7,-5,8,4,b.ribbon);ellipse(7,-5,8,4,b.ribbon);g.restore();if(!b.crumbling){const w=Math.min(68,b.w),x=b.x-w/2,y=b.y+b.depth*2+9;rounded(x-1,y-1,w+2,7,3,"#111d32");if(b.hp>0)rounded(x,y,w*b.hp/150,5,2,b.hp>82.5?"#69dfa1":b.hp>37.5?"#ffd16a":"#ff646f")}}
+for(const a of frostShots){ellipse(a.x,a.y,8,8,'#d9f7ff');ellipse(a.x-2,a.y-2,4,4,'#fff')}for(const a of cookies)cookie(a.x,a.y);
 for(const a of gold){if(a.collected)continue;g.save();g.translate(a.x,a.y);g.rotate(Math.sin(clock*.07+a.x)*.3);g.shadowColor='#ffd45d';g.shadowBlur=22;rounded(-12,-11,24,22,4,'#eaa536');rounded(-14,-12,28,6,2,'#ffe08a');g.shadowBlur=0;g.fillStyle='#fff5b5';g.fillRect(-3,-12,6,23);g.fillRect(-12,-1,24,4);ellipse(-5,-13,6,3,'#fff5b5');ellipse(5,-13,6,3,'#fff5b5');g.restore()}
 // Finish: the actual sleigh, with two harnessed reindeer.
 g.save();g.translate(170,goal);g.fillStyle='#ffe7a0';g.font='bold 16px system-ui';g.textAlign='center';if(state!=='victory'&&state!=='win')g.fillText('LAND HERE • SLEIGH',0,-78);
