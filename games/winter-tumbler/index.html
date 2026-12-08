@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.39</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.40</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101c35;color:#fff;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:650px;margin:auto;padding:10px}h1{margin:0;font-size:24px;letter-spacing:2px}canvas{display:block;width:100%;max-height:75dvh;object-fit:contain;background:#172849;border-radius:16px;touch-action:none}button{background:#29476b;color:white;border:1px solid #87b3cc;border-radius:15px;font:bold 18px system-ui;padding:12px 24px;touch-action:none;user-select:none}button:active{background:#bc4255}.controls{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.controls div{display:flex;gap:5px}.controls button{padding:12px 10px;min-width:42px;font-size:15px}.controls{gap:5px}small{color:#acd0e6}
-#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.39</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
+#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.40</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d'),W=480,H=700;
 let p,boxes,cookies,sparks,stage=1,cam,peak,goal,clock=0,state='intro',held={},buffer=0,fallLimit,score=0,attemptScore=0,seed=1,shake=0,flash=0;
@@ -28,17 +28,17 @@ function footContact(poly,x,y){
  for(const ax of axes){let q=poly.map(v=>v.x*ax.x+v.y*ax.y),f=foot.map(v=>v.x*ax.x+v.y*ax.y),lo=Math.min(...q),hi=Math.max(...q),fl=Math.min(...f),fh=Math.max(...f);if(fh<=lo||hi<=fl)return null;let neg=fh-lo,pos=hi-fl,depth=Math.min(neg,pos),sign=neg<pos?-1:1;if(!best||depth<best.depth)best={depth,x:ax.x*sign,y:ax.y*sign}}
  return best;
 }
-function climbDistance(n){if(n===1)return 100;if(n<=4)return 200+(n-2)*50;if(n<=9)return 300+(n-4)*100;if(n<=19)return 800+(n-9)*150;return 2500+(n-20)*100;}
+function climbDistance(n){if(n<=5)return Math.round(100+(n-1)*37.5);if(n<=40)return 250+(n-5)*40;return 1650+(n-40)*35;}
 function difficulty(n){
  const tier=Math.ceil(n/5);
- return {tier,gold:tier,enemies:tier===1?0:Math.min(4,1+Math.floor((tier-2)/2)),interval:Math.max(900,3600-(tier-2)*330),push:8+(tier-2)*.45,finalGap:n<=2?185:620+(n-3)*28,combo:tier===1?0:Math.min(3,1+Math.floor((tier-2)/3)),height:10*climbDistance(n)};
+ return {tier,gold:tier,enemies:tier===1?0:Math.min(4,1+Math.floor((tier-2)/2)),interval:Math.max(960,1800-(tier-2)*105),push:8+(tier-2)*.45,finalGap:n<=2?185:620+(n-3)*28,combo:tier===1?0:Math.min(3,1+Math.floor((tier-2)/3)),height:10*climbDistance(n)};
 }
 let config;
 function setup(retry=false){
 config=difficulty(stage);held={};document.getElementById('levelmenu').hidden=true;document.getElementById('playarea').hidden=false;document.getElementById('shop').hidden=true;
 
 if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;
-levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];frostShots=[];fallAnim=0;fastFall=0;elfClock=config.enemies?config.interval-300:0;stolen=0;bumpCooldown=0;cam=-480;peak=0;fallLimit=550;goal=-config.height-36;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-110;lastRouteY=0;
+levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];frostShots=[];fallAnim=0;fastFall=0;elfClock=config.enemies?config.interval-480:0;stolen=0;bumpCooldown=0;cam=-480;peak=0;fallLimit=550;goal=-config.height-36;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-110;lastRouteY=0;
 p={x:240,y:-36,vx:0,vy:2.5,air:0,stamina:100,reserve:0,recharge:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0,knock:0,charge:0,charging:false,jumpPower:0,aim:0,launchAim:0,stunt:0,stuntLen:1,stuntType:0,land:0,trail:[],impacts:[]};
 boxes.push(box(240,0,116,52,2.9));p.ground=boxes[0];
 nextRow=-routeGap();while(goal+config.finalGap<=nextRow){spawnRow(nextRow);nextRow-=routeGap()}
@@ -123,7 +123,7 @@ function victoryStep(){
 }
 function step(){
 clock++;if(state==='victory'){victoryStep();return}if(state==='falling'){fallAnim++;p.vy=Math.min(29,p.vy+.7);p.y+=p.vy;cam=mix(cam,p.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){gifts=0;state='dead'}return}if(state!=='play')return;
-if(config.enemies){elfClock++;if(elfClock>=config.interval&&boxes.filter(b=>b.elf&&!b.leaving).length<config.enemies){spawnElf();elfClock=0}}
+if(config.enemies){elfClock++;const active=boxes.filter(b=>b.elf&&!b.leaving).length;if(elfClock>=config.interval&&active===0){spawnElf();if(stage>=21&&rand()<Math.min(.8,(stage-15)/45))spawnElf();elfClock=0}}
 if(bumpCooldown)bumpCooldown--;
 const dir=(held.right?1:0)-(held.left?1:0);
 if(dir)p.face=dir;
@@ -140,7 +140,7 @@ const prev=p.y+footBottom,prevX=p.x,prevY=p.y;
 
 for(const b of boxes){b.prevPolys=giftPolys(b);
 if(b.elf){b.age++;let ox=b.x;if(b.leaving){b.x+=b.drift;b.y+=b.speed}else{
- if(b.age>=900){releaseElf(b,false)}else{
+ if(b.age>=Math.min(900,660+config.tier*24)){releaseElf(b,false)}else{
  const targetY=p.y+8-b.depth;
  if(b.frost){b.speed=clamp((targetY-75-b.y)*.06+p.vy*.5,-12,14);if(--b.attackWait<=0){const targets=boxes.filter(a=>!a.elf&&!a.crumbling&&Math.abs(a.y-p.y)<300);const target=targets.sort((a,z)=>Math.abs(a.y-p.y+100)-Math.abs(z.y-p.y+100))[0];if(target)frostShots.push({x:b.x,y:b.y,target,life:90});b.attackWait=Math.round(between(240,360))}}else if(b.attackWait>0){b.attackWait--;b.speed=clamp((targetY-b.y)*.08+p.vy*.5,-14,15);b.attackDir=b.x<p.x?1:-1;}
  else{b.x+=b.attackDir*(7+config.tier*.35);b.speed=clamp((targetY-b.y)*.11+p.vy*.6,-16,16);if(b.x<15||465<b.x){b.x=clamp(b.x,15,465);b.attackDir*=-1;b.attackWait=Math.round(between(180,300))}}
