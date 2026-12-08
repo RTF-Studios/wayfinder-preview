@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.14</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.15</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101c35;color:#fff;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:650px;margin:auto;padding:10px}h1{margin:0;font-size:24px;letter-spacing:2px}canvas{display:block;width:100%;max-height:75dvh;object-fit:contain;background:#172849;border-radius:16px;touch-action:none}button{background:#29476b;color:white;border:1px solid #87b3cc;border-radius:15px;font:bold 18px system-ui;padding:12px 24px;touch-action:none;user-select:none}button:active{background:#bc4255}.controls{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.controls div{display:flex;gap:8px}small{color:#acd0e6}
-#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.14</small></h1><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><button id="pause">Ⅱ</button><button id="jump">JUMP ✦</button></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / ↑ jump & air dodge · R retry</small></main><script>
+#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.15</small></h1><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><button id="pause">Ⅱ</button><button id="jump">JUMP ✦</button></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / ↑ jump & air dodge · R retry</small></main><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d'),W=480,H=700;
 let p,boxes,cookies,sparks,stage=1,cam,peak,goal,clock=0,state='intro',held={},buffer=0,fallLimit,score=0,attemptScore=0,seed=1,shake=0,flash=0;
@@ -11,7 +11,7 @@ function box(x,y,w,h,speed){return {x,y,w,h,speed,anchor:x,phase:between(0,6.28)
 function setup(retry=false){
 if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;
 levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;fastFall=0;cam=-480;peak=0;fallLimit=550;goal=-1350;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-160;lastRouteY=0;
-p={x:240,y:-26,vx:0,vy:2.5,air:1,bank:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0};
+p={x:240,y:-32,vx:0,vy:2.5,air:1,bank:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0};
 boxes.push(box(240,0,116,52,2.9));p.ground=boxes[0];
 for(let i=0;i<12;i++){spawnRow(nextRow);nextRow-=between(150,180)}
 if(!gold.length){spawnGold(240,-165,2.8)}state='play';}
@@ -70,24 +70,25 @@ if(p.dodge)p.dodge--;if(p.jiggle)p.jiggle--;
 if(p.ground)p.coyote=5;else p.coyote=Math.max(0,p.coyote-1);
 if(buffer){buffer--;if(p.ground||p.coyote){p.vy=-11.8+(p.ground?.speed||0)*.25;if(p.ground){regular++;burst(p.ground.x,p.ground.y,"#c8f8ff",12)}p.ground=null;p.coyote=0;p.jiggle=10;buffer=0;burst(p.x,p.y+20,'#d7f4ff',8)}else if(p.air||p.bank){if(p.air)p.air--;else p.bank--;p.vy=-11.6;p.vx=dir*9;p.dodge=12;p.jiggle=12;buffer=0;burst(p.x,p.y,'#9ef4ff',20);shake=4}}
 if(!held.jump&&p.vy<-6&&p.dodge===0)p.vy+=.45;
-const prev=p.y+25,prevX=p.x,prevY=p.y;
+const footHalf=7,footTop=20,footBottom=32;
+const prev=p.y+footBottom,prevX=p.x,prevY=p.y;
 
 for(const b of boxes){b.old=b.y;b.oldDepth=b.depth;b.oldX=b.x;b.oldHalf=b.half;b.y+=b.speed;b.angle+=b.spin;let oldX=b.x;b.x+=b.drift+wind*.45+Math.sin(clock*.035+b.phase)*.35;if(b.x<b.anchor-28||b.anchor+28<b.x){b.drift=-b.drift;b.x=clamp(b.x,b.anchor-28,b.anchor+28)}b.dx=b.x-oldX;b.half=Math.abs(Math.cos(b.angle))*b.w/2+Math.abs(Math.sin(b.angle))*b.h/2;b.depth=Math.abs(Math.sin(b.angle))*b.w/2+Math.abs(Math.cos(b.angle))*b.h/2}
 for(const a of cookies){a.y+=a.speed;a.x=clamp(a.x+wind*.35,24,456);}
-if(p.ground){p.y=p.ground.y-25;p.vy=p.ground.speed;p.x+=p.ground.dx}else{p.vy=Math.min(24,p.vy+.46);p.y+=p.vy}
+if(p.ground){p.y=p.ground.y-footBottom;p.vy=p.ground.speed;p.x+=p.ground.dx}else{p.vy=Math.min(24,p.vy+.46);p.y+=p.vy}
 p.x=clamp(p.x+p.vx,20,W-20);
-if(p.ground&&Math.abs(p.x-p.ground.x)>p.ground.half+12)p.ground=null;
-if(!p.ground){let best=null;for(const b of boxes){if(b.collected)continue;if(prev<=b.old+5&&b.y<=p.y+25&&b.speed<=p.vy&&Math.abs(p.x-b.x)<b.half+10&&(!best||b.y<best.y))best=b}if(best){p.ground=best;p.y=best.y-25;p.vy=best.speed;p.air=Math.max(1,p.air);p.jiggle=8;burst(p.x,best.y,'#fff',6)}}
+if(p.ground&&Math.abs(p.x-p.ground.x)>p.ground.half+footHalf)p.ground=null;
+if(!p.ground){let best=null;for(const b of boxes){if(b.collected)continue;if(prev<=b.old+5&&b.y<=p.y+footBottom&&b.speed<=p.vy&&Math.abs(p.x-b.x)<b.half+footHalf&&(!best||b.y<best.y))best=b}if(best){p.ground=best;p.y=best.y-footBottom;p.vy=best.speed;p.air=Math.max(1,p.air);p.jiggle=8;burst(p.x,best.y,'#fff',6)}}
 // Resolve solid side and underside contacts after top landings.
 for(const b of boxes){if(b===p.ground||b.collected)continue;
 const left=b.x-b.half,right=b.x+b.half,top=b.y,bottom=b.y+2*b.depth;
-if(p.x+11<=left||right<=p.x-11||p.y+25<=top||bottom<=p.y-22)continue;
-if(b.old+2*b.oldDepth<=prevY-22+4&&p.vy<b.speed){p.y=bottom+22;p.vy=Math.max(b.speed,1);p.dodge=0;continue}
-const fromLeft=prevX+11<=b.oldX-b.oldHalf+4,fromRight=b.oldX+b.oldHalf<=prevX-11+4;
-if(fromLeft||fromRight){p.x=fromLeft?left-11:right+11;p.vx=b.dx;continue}
-const pushLeft=p.x+11-left,pushRight=right-(p.x-11),pushDown=bottom-(p.y-22);
-if(pushDown<Math.min(pushLeft,pushRight)){p.y=bottom+22;p.vy=Math.max(b.speed,p.vy)}
-else{p.x=pushLeft<pushRight?left-11:right+11;p.vx=b.dx}
+if(p.x+footHalf<=left||right<=p.x-footHalf||p.y+footBottom<=top||bottom<=p.y+footTop)continue;
+if(b.old+2*b.oldDepth<=prevY+footTop+4&&p.vy<b.speed){p.y=bottom-footTop;p.vy=Math.max(b.speed,1);p.dodge=0;continue}
+const fromLeft=prevX+footHalf<=b.oldX-b.oldHalf+4,fromRight=b.oldX+b.oldHalf<=prevX-footHalf+4;
+if(fromLeft||fromRight){p.x=fromLeft?left-footHalf:right+footHalf;p.vx=b.dx;continue}
+const pushLeft=p.x+footHalf-left,pushRight=right-(p.x-footHalf),pushDown=bottom-(p.y+footTop);
+if(pushDown<Math.min(pushLeft,pushRight)){p.y=bottom-footTop;p.vy=Math.max(b.speed,p.vy)}
+else{p.x=pushLeft<pushRight?left-footHalf:right+footHalf;p.vx=b.dx}
 }p.x=clamp(p.x,20,W-20);
 for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,24,456);if(Math.hypot(p.x-a.x,p.y-a.y)<27)collectGift(a)}
 for(const a of cookies){if(!a.taken&&Math.hypot(p.x-a.x,p.y-a.y)<34){a.taken=true;cookieMessage=p.bank<2?"NOM! +1 DODGE":"NOM! BANK FULL";p.bank=Math.min(2,p.bank+1);attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
