@@ -14,12 +14,17 @@ levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;cam=-480;peak=0;
 p={x:240,y:-26,vx:0,vy:2.5,air:1,bank:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0};
 boxes.push(box(240,0,116,52,2.5));p.ground=boxes[0];
 for(let i=0;i<10;i++){spawnRow(nextRow);nextRow-=between(155,185)}
-if(!gold.length){gold.push({x:240,y:-100,speed:2.8,depth:9,collected:false});giftTotal++}state='play';}
+if(!gold.length){spawnGold(240,-165,2.8)}state='play';}
+function spawnGold(x,y,speed){
+const side=x<240?1:-1;
+const gx=clamp(x+side*between(145,200),32,448);
+gold.push({x:gx,y:y-between(65,100),speed:speed*.95,depth:9,collected:false});giftTotal++;
+}
 function spawnRow(y){
 streamX=clamp(streamX+between(-115,115),65,415);
 const speed=between(2.3,3.7);
 boxes.push(box(streamX,y,between(58,104),between(28,86),speed));
-if(rand()<.48){gold.push({x:clamp(streamX+between(-65,65),25,455),y:y-60,speed: speed*.95,depth:9,collected:false});giftTotal++;}
+if(rand()<.48){spawnGold(streamX,y,speed);}
 if(rand()<.12)cookies.push({x:clamp(streamX+between(-48,48),25,455),y:y-52,speed,taken:false});
 }
 
@@ -54,7 +59,7 @@ if(p.ground){p.y=p.ground.y-25;p.vy=p.ground.speed;p.x+=p.ground.dx}else{p.vy=Ma
 p.x=clamp(p.x+p.vx,20,W-20);
 if(p.ground&&Math.abs(p.x-p.ground.x)>p.ground.half+12)p.ground=null;
 if(!p.ground){let best=null;for(const b of boxes){if(b.collected)continue;if(prev<=b.old+5&&b.y<=p.y+25&&b.speed<=p.vy&&Math.abs(p.x-b.x)<b.half+10&&(!best||b.y<best.y))best=b}if(best){p.ground=best;p.y=best.y-25;p.vy=best.speed;p.air=Math.max(1,p.air);p.jiggle=8;burst(p.x,best.y,'#fff',6)}}
-for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,24,456);if(Math.hypot(p.x-a.x,p.y-a.y)<34)collectGift(a)}
+for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,24,456);if(Math.hypot(p.x-a.x,p.y-a.y)<27)collectGift(a)}
 for(const a of cookies){if(!a.taken&&Math.hypot(p.x-a.x,p.y-a.y)<34){a.taken=true;cookieMessage=p.bank<2?"NOM! +1 DODGE":"NOM! BANK FULL";p.bank=Math.min(2,p.bank+1);attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
 peak=Math.min(peak,p.y);fallLimit=Math.min(fallLimit,peak+540);
 // Maintain one sparse, continuous stream with fixed difficulty.
