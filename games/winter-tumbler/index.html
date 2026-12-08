@@ -10,10 +10,10 @@ const between=(a,b)=>mix(a,b,rand()),colors=['#d63d57','#298f83','#e5a13b','#795
 function box(x,y,w,h,speed){return {x,y,w,h,speed,anchor:x,phase:between(0,6.28),angle:0,spin:between(.012,.035)*(rand()<.5?-1:1),drift:rand()<.65?between(-1.65,1.65):0,dx:0,half:w/2,depth:h/2,color:colors[Math.floor(rand()*colors.length)],ribbon:rand()<.5?'#ffe1a0':'#f7e7ef'}}
 function setup(retry=false){
 if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;
-levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;cam=-480;peak=0;fallLimit=550;goal=-1350;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-165;
+levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;cam=-480;peak=0;fallLimit=550;goal=-1350;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-100;
 p={x:240,y:-26,vx:0,vy:2.5,air:1,bank:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0};
 boxes.push(box(240,0,116,52,2.5));p.ground=boxes[0];
-for(let i=0;i<10;i++){spawnRow(nextRow);nextRow-=between(145,175)}
+for(let i=0;i<18;i++){spawnRow(nextRow);nextRow-=between(90,115)}
 if(!gold.length){spawnGold(240,-165,2.8)}state='play';}
 function spawnGold(x,y,speed){
 const side=x<240?1:-1;
@@ -21,11 +21,16 @@ const gx=clamp(x+side*between(145,200),32,448);
 gold.push({x:gx,y:y-between(65,100),speed:speed*.95,depth:9,collected:false});giftTotal++;
 }
 function spawnRow(y){
-streamX=streamX<240?between(270,340):between(140,210);
-const speed=between(2.3,3.7);
-boxes.push(box(streamX,y,between(58,104),between(28,86),speed));
-if(rand()<.48){spawnGold(streamX,y,speed);}
-if(++rowIndex%3===0)cookies.push({x:clamp(streamX+(streamX<240?55:-55),25,455),y:y-52,speed,taken:false});
+const rest=++rowIndex%4===0;
+const speed=2.9;
+let direction=streamX<240?1:-1;
+streamX=clamp(streamX+direction*between(55,105),70,410);
+if(rest){
+boxes.push(box(streamX,y,between(65,100),between(28,65),speed));
+if(rand()<.65&&goal-200<y)spawnGold(streamX,y,speed);
+}else{
+cookies.push({x:streamX,y,speed,taken:false});
+}
 }
 
 let regular=0,rowIndex=0;
@@ -76,11 +81,11 @@ for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,
 for(const a of cookies){if(!a.taken&&Math.hypot(p.x-a.x,p.y-a.y)<34){a.taken=true;cookieMessage=p.bank<2?"NOM! +1 DODGE":"NOM! BANK FULL";p.bank=Math.min(2,p.bank+1);attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
 peak=Math.min(peak,p.y);fallLimit=Math.min(fallLimit,peak+540);
 // Maintain one sparse, continuous stream with fixed difficulty.
-nextRow+=3;
-while(p.y-650<nextRow){streamX=streamX<240?between(270,340):between(140,210);boxes.push(box(streamX,nextRow,between(58,104),between(28,86),between(2.3,3.7)));if(++rowIndex%3===0)cookies.push({x:streamX+(streamX<240?55:-55),y:nextRow-52,speed:2.8,taken:false});nextRow-=between(145,175)}
+nextRow+=2.9;
+while(p.y-650<nextRow){spawnRow(nextRow);nextRow-=between(90,115)}
 bestHeight=Math.max(bestHeight,Math.floor(-peak/10));
 for(const a of gold){if(!a.collected&&a.y>fallLimit){a.collected=true;missed++}}
-boxes=boxes.filter(b=>b.y<fallLimit+200);cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
+boxes=boxes.filter(b=>b===p.ground||b.y<Math.min(fallLimit+200,peak+240));cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
 if(p.y>fallLimit){missed+=gold.filter(a=>!a.collected).length;gold=[];p.ground=null;held={};state='falling';fallAnim=0;p.vy=Math.max(10,p.vy);return}
 if(p.y<goal){missed+=gold.filter(a=>!a.collected).length;gold=[];state='win';showShop();held={};}
 cam=mix(cam,p.y-410,.11);
@@ -119,7 +124,7 @@ for(const s of sparks){g.globalAlpha=Math.min(1,s.life/10);ellipse(s.x,s.y,3,3,s
 g.strokeStyle='#c5ddf34a';g.lineWidth=1;g.beginPath();for(let i=0;i<65;i++){let x=((i*97+clock*(2+wind*2))%W+W)%W,y=((i*113+clock*12-cam*.27)%H+H)%H;g.moveTo(x,y);g.lineTo(x+wind*12+4,y+15)}g.stroke();
 rounded(12,12,456,64,13,'#10203cdd');g.textAlign='left';g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText('CLIMB '+stage+' · '+Math.max(0,Math.floor(-p.y/10))+' m',26,35);g.fillText('DODGE '+p.air+' · COOKIES '+p.bank+'/2',26,58);g.textAlign='right';g.fillStyle='#ffd18b';g.fillText('GIFTS '+gifts+'/'+giftTotal+' · LOST '+missed,454,35);g.fillStyle='#c7e4ff';g.fillText(wallet+' GOLD · '+regular+' RIDES',454,58);
 if(flash){g.textAlign='center';g.fillStyle='#ffe1a0';g.font='bold 22px system-ui';g.fillText(cookieMessage,240,120)}
-if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'WINTER TUMBLER':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'RESCUE COMPLETE!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?'Jump to start another run':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Climb presents. Collect glowing gold gifts.',240,365);g.fillText('Press jump to start',240,405)}}
+if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'WINTER TUMBLER':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'RESCUE COMPLETE!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?'Jump to start another run':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Chain cookies upward. Land on gifts to rest.',240,365);g.fillText('Press jump to start',240,405)}}
 }
 let map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
 addEventListener('keydown',e=>{if(map[e.code]){e.preventDefault();held[map[e.code]]=true;if(map[e.code]==='jump'&&!e.repeat)inputJump()}if(e.code==='KeyR'&&state!=='win'&&state!=='falling')setup();if(e.code==='Escape')toggle()});addEventListener('keyup',e=>{held[map[e.code]]=false});addEventListener('blur',()=>held={});
