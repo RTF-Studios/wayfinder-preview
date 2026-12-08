@@ -57,20 +57,20 @@ function nextClimb(){if(state!=='win')return;stage++;document.getElementById('sh
 document.getElementById('next').onclick=nextClimb;
 
 function burst(x,y,color,n=12){for(let i=0;i<n;i++)sparks.push({x,y,vx:between(-4,4),vy:between(-5,3),life:between(15,35),color})}
-function collectGift(b){if(!b||b.collected)return;b.collected=true;gifts++;wallet++;saveShop();burst(b.x,b.y+b.depth,"#ffe7a0",18)}
+function collectGift(b){if(!b||b.collected)return;b.collected=true;gifts++;burst(b.x,b.y+b.depth,"#ffe7a0",18)}
 function inputJump(){if(state==='intro'||state==='dead'||state==='win'){if(state==='win'){return}else setup();return}if(state==='play')buffer=8}
 function step(){
-clock++;if(state==='falling'){fallAnim++;p.vy=Math.min(29,p.vy+.7);p.y+=p.vy;cam=mix(cam,p.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){state='dead'}return}if(state!=='play')return;
+clock++;if(state==='falling'){fallAnim++;p.vy=Math.min(29,p.vy+.7);p.y+=p.vy;cam=mix(cam,p.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){gifts=0;state='dead'}return}if(state!=='play')return;
 const dir=(held.right?1:0)-(held.left?1:0);
 if(dir)p.face=dir;
 wind=Math.sin(clock*.009)*.85+Math.sin(clock*.027)*.35;
 p.vx=mix(p.vx,dir*6.5+(p.ground?0:wind),p.dodge?0.09:0.27);
 if(p.dodge)p.dodge--;if(p.jiggle)p.jiggle--;
 if(p.ground)p.coyote=5;else p.coyote=Math.max(0,p.coyote-1);
-if(buffer){buffer--;if(p.ground||p.coyote){p.vy=-11.8+(p.ground?.speed||0)*.25;if(p.ground&&!p.ground.collected){p.ground.collected=true;regular++;burst(p.ground.x,p.ground.y,"#c8f8ff",12)}p.ground=null;p.coyote=0;p.jiggle=10;buffer=0;burst(p.x,p.y+20,'#d7f4ff',8)}else if(p.air||p.bank){if(p.air)p.air--;else p.bank--;p.vy=-11.6;p.vx=dir*9;p.dodge=12;p.jiggle=12;buffer=0;burst(p.x,p.y,'#9ef4ff',20);shake=4}}
+if(buffer){buffer--;if(p.ground||p.coyote){p.vy=-11.8+(p.ground?.speed||0)*.25;if(p.ground){regular++;burst(p.ground.x,p.ground.y,"#c8f8ff",12)}p.ground=null;p.coyote=0;p.jiggle=10;buffer=0;burst(p.x,p.y+20,'#d7f4ff',8)}else if(p.air||p.bank){if(p.air)p.air--;else p.bank--;p.vy=-11.6;p.vx=dir*9;p.dodge=12;p.jiggle=12;buffer=0;burst(p.x,p.y,'#9ef4ff',20);shake=4}}
 if(!held.jump&&p.vy<-6&&p.dodge===0)p.vy+=.45;
 const prev=p.y+25,prevX=p.x,prevY=p.y;
-boxes=boxes.filter(b=>!b.collected);
+
 for(const b of boxes){b.old=b.y;b.oldDepth=b.depth;b.oldX=b.x;b.oldHalf=b.half;b.y+=b.speed;b.angle+=b.spin;let oldX=b.x;b.x+=b.drift+wind*.45+Math.sin(clock*.035+b.phase)*.35;if(b.x<b.anchor-28||b.anchor+28<b.x){b.drift=-b.drift;b.x=clamp(b.x,b.anchor-28,b.anchor+28)}b.dx=b.x-oldX;b.half=Math.abs(Math.cos(b.angle))*b.w/2+Math.abs(Math.sin(b.angle))*b.h/2;b.depth=Math.abs(Math.sin(b.angle))*b.w/2+Math.abs(Math.cos(b.angle))*b.h/2}
 for(const a of cookies){a.y+=a.speed;a.x=clamp(a.x+wind*.35,24,456);}
 if(p.ground){p.y=p.ground.y-25;p.vy=p.ground.speed;p.x+=p.ground.dx}else{p.vy=Math.min(17,p.vy+.46);p.y+=p.vy}
@@ -96,9 +96,9 @@ nextRow+=2.9;
 while(p.y-650<nextRow){spawnRow(nextRow);nextRow-=between(90,115)}
 bestHeight=Math.max(bestHeight,Math.floor(-peak/10));
 for(const a of gold){if(!a.collected&&a.y>fallLimit){a.collected=true;missed++}}
-boxes=boxes.filter(b=>b===p.ground||b.y<Math.min(fallLimit+200,peak+240));cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
+boxes=boxes.filter(b=>b===p.ground||b.y<fallLimit+200);cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
 if(p.y>fallLimit){missed+=gold.filter(a=>!a.collected).length;gold=[];p.ground=null;held={};state='falling';fallAnim=0;p.vy=Math.max(10,p.vy);return}
-if(p.y+25<goal+12&&p.y>goal-110&&Math.abs(p.x-170)<75){missed+=gold.filter(a=>!a.collected).length;gold=[];state='win';showShop();held={};}
+if(p.y+25<goal+12&&p.y>goal-110&&Math.abs(p.x-170)<75){missed+=gold.filter(a=>!a.collected).length;gold=[];wallet+=gifts;saveShop();state='win';showShop();held={};}
 cam=mix(cam,p.y-410,.11);
 for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.15;s.life--}sparks=sparks.filter(s=>s.life>0);shake*=.82;flash=Math.max(0,flash-1)
 }
@@ -137,9 +137,9 @@ for(const dx of [120,205]){g.save();g.translate(dx,-30);ellipse(0,0,22,12,'#b77b
 
 for(const s of sparks){g.globalAlpha=Math.min(1,s.life/10);ellipse(s.x,s.y,3,3,s.color)}g.globalAlpha=1;santa();g.restore();
 g.strokeStyle='#c5ddf34a';g.lineWidth=1;g.beginPath();for(let i=0;i<65;i++){let x=((i*97+clock*(2+wind*2))%W+W)%W,y=((i*113+clock*12-cam*.27)%H+H)%H;g.moveTo(x,y);g.lineTo(x+wind*12+4,y+15)}g.stroke();
-rounded(12,12,456,64,13,'#10203cdd');g.textAlign='left';g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText('CLIMB '+stage+' · '+Math.max(0,Math.floor(-p.y/10))+' m',26,35);g.fillText('DODGE '+p.air+' · COOKIES '+p.bank+'/2',26,58);g.textAlign='right';g.fillStyle='#ffd18b';g.fillText('GIFTS '+gifts+'/'+giftTotal+' · LOST '+missed,454,35);g.fillStyle='#c7e4ff';g.fillText(wallet+' GOLD · '+regular+' RIDES',454,58);
+rounded(12,12,456,64,13,'#10203cdd');g.textAlign='left';g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText('CLIMB '+stage+' · '+Math.max(0,Math.floor(-p.y/10))+' m',26,35);g.fillText('DODGE '+p.air+' · COOKIES '+p.bank+'/2',26,58);g.textAlign='right';g.fillStyle='#ffd18b';g.fillText('GIFTS '+gifts+'/'+giftTotal+' · LOST '+missed,454,35);g.fillStyle='#c7e4ff';g.fillText(wallet+' BANKED',454,58);
 if(flash){g.textAlign='center';g.fillStyle='#ffe1a0';g.font='bold 22px system-ui';g.fillText(cookieMessage,240,120)}
-if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'WINTER TUMBLER':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?'Jump to retry this round':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Chain cookies upward. Land on gifts to rest.',240,365);g.fillText('Press jump to start',240,405)}}
+if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'WINTER TUMBLER':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?'Unbanked gold lost • Jump to retry':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Chain cookies upward. Land on gifts to rest.',240,365);g.fillText('Press jump to start',240,405)}}
 }
 let map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'};
 addEventListener('keydown',e=>{if(map[e.code]){e.preventDefault();held[map[e.code]]=true;if(map[e.code]==='jump'&&!e.repeat)inputJump()}if(e.code==='KeyR'&&state!=='win'&&state!=='falling')setup();if(e.code==='Escape')toggle()});addEventListener('keyup',e=>{held[map[e.code]]=false});addEventListener('blur',()=>held={});
