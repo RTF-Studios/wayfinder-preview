@@ -131,187 +131,237 @@ textarea::placeholder,input::placeholder{color:#68604f;opacity:1}
 <body id="top">
 <header><div class="mast"><div class="eyebrow">RTF Wayfinder · <span data-slot="course-meta">CS · Unit 11 · Part 2 · Day 1</span></div><p class="lesson-mode" data-slot="lesson-mode">Project · STARTER / PERFORM</p><h1 data-slot="lesson-title">Design Your Winter Climber</h1><p class="subtitle" data-slot="lesson-deck">Santa Jump · Reusable project guide</p></div></header>
 
-<main class="wrap"><article class="notebook"><section class="panel target" id="learningTarget"><h2>Learning Target</h2><p data-slot="learning-target">I can plan, program and test an original vertical jumping game because organized algorithms and reliable rules create a playable experience.</p><p><strong>Priority TEKS:</strong> <span data-slot="priority-teks">§127.672(d)(2)(B), (4)(C–F,H–L), (3)(A–B) — selected programming, problem solving and testing outcomes.</span></p></section><section class="panel starter-roadmap" id="partRoadmap"><h2>Santa Jump — Project Learning Guide</h2><p>Use this same guide throughout the project. Your mission is to build an original vertical jumping game in installed TurboWarp, using the blueprint below as a foundation. You are the programmer: translate pseudocode into blocks and solve the design challenges yourself.</p><h3>Project calendar</h3><ul><li>Wednesday Dec 9: project introduction, architecture and blueprint.</li><li>Dec 10, 11, 14, 15: develop, test, debug and submit progress reflections.</li><li>Wednesday Dec 16: finish, test and submit your editable SB3 in the Google Classroom project assignment. Your accumulated work evidence will be reviewed.</li><li>Thursday Dec 17: individual major assessment on taught game design and programming concepts.</li><li>Friday Dec 18: recovery and play/showcase. Correct work using posted feedback; if assessment feedback is not yet posted, recover earlier work and return to assessment corrections when available.</li></ul><h3>Six grades</h3><ul><li>Four daily work grades: accumulated progress evidence reviewed Dec 16, not assigned to particular dates. Submit a fresh reflection after each work session. Specific productive attempts count even when a feature is not finished.</li><li>One daily project grade: your finished editable SB3 due Dec 16. It must demonstrate functioning gameplay, programming logic, collision and rules, originality and feedback.</li><li>One major grade: individual assessment Dec 17.</li></ul><p>Work grades are based on meaningful progress, concrete programming/testing evidence and problem-solving, not simply being present or reaching identical milestones. Passing evidence addresses all three reflection prompts specifically; stronger detail and tested evidence support higher scores. Missing or generic evidence can be recovered by submitting a corrected reflection. Check posted grades and feedback before revising.</p><h3>Project success criteria</h3><ul><li>Core gameplay functionality (35%): playable movement, charge jump, platforming and restart.</li><li>Programming logic (25%): purposeful variables, conditions, loops, events and custom blocks.</li><li>Collision and rules (15%): reliable landing, score and win/lose behavior.</li><li>Originality (15%): meaningful original feature or challenge.</li><li>Feedback (10%): costumes, messages or other clear player feedback.</li></ul></section>
-<section class="panel learn" id="groupLearn"><h2>Group Read</h2><p>Professional game developers do not start by guessing blocks. They break a game into objects, decide who owns each piece of information, and plan the order in which systems communicate. A blueprint lets a team build and test one system at a time. Today we will study one organized plan and identify which logic is supplied and which decisions belong to you. Why is it easier to fix a jumping bug before adding enemies and falling gifts?</p></section>
-<section class="panel learn" id="independentReading"><h2>Independent Reading</h2><p><strong>Decomposition</strong> means splitting a complex problem into smaller systems. A simplified UML-style object map describes each object's responsibility, data and behavior. Scratch sprites and clones behave like objects, even though Scratch is not a class-based language. The Stage owns game state; Santa owns movement; a present clone owns its own motion.</p><p><strong>Scope</strong> determines which scripts can access a variable. A global Score belongs to the whole game; a sprite-local fall speed belongs to one present, and each clone has its own copy. Keeping data local prevents one clone from accidentally changing all other clones. Create variables with the correct scope in TurboWarp.</p><p><strong>Procedure</strong> is a named group of instructions. In TurboWarp use My Blocks to define a reusable procedure, then call it from an event script. Broadcasts start coordinated behaviors across sprites; custom blocks organize behavior inside a sprite. A game loop repeatedly reads input, updates state and draws feedback. Events start scripts; loops continue them.</p><p><strong>Pseudocode</strong> describes an algorithm without requiring exact block syntax. For example, positive vertical velocity moves a sprite upward, and subtracting gravity over time slows its rise and then makes it fall. A one-way platform must detect downward contact from above rather than stop every overlap. Use a small repeated pixel step to prevent fast motion skipping thin ledges. Charging a jump means storing a value while grounded and launching only on release. Test the smallest working system first. Games from early arcade platformers to modern physics simulations rely on the same ideas: input, state, update, collision and feedback.</p><p>Debugging is a repeatable process: predict, test, observe, change one thing, and test again. A specific failed attempt is evidence of learning when you explain the expected result, actual behavior, and what you tried.</p></section>
-<section class="panel perform" id="perform"><h2>Perform — Project Blueprint</h2><p>On introduction day, read and examine the object map, then begin implementing one mechanic. During development sessions, spend about 5 minutes choosing a target, 35–40 minutes programming and testing, and 5 minutes submitting your log. Use the installed TurboWarp editor. Save an editable SB3 copy under your name and keep working on that same project.</p><p>The following blueprint supplies foundations, not a finished game. Complete the marked design challenges and change the plan when your tests reveal a better solution. Start with the Stage, Santa and one stationary ledge. The starter file will be provided separately.</p><h3>1. GAME SPECIFICATION</h3>
-<p>Santa climbs a mountain of falling presents. The player uses left/right arrows; hold Space while grounded to charge a jump and release Space to launch. Gravity brings Santa down. Land on the ice ledge or presents; collect golden presents; avoid enemies; reach a victory target. Falling below the stage loses the game. Start with one stationary platform. Add falling presents and other mechanics only when movement works. You choose the scoring target, difficulty balance, enemy challenge and original feature.</p>
-<h3>2. SYSTEM MAP (UML-STYLE OBJECT DESIGN)</h3>
-<p>Each object has a responsibility, data (variables), and behavior (procedures). In Scratch, sprites act as objects; clones are independent copies of a sprite. Scratch is not a class-based language, so this is a simplified design map, not strict UML.</p>
-<p>Stage — owns global rules and broadcasts Start Game, Game Won, Game Lost.</p>
-<p>Santa — reads keyboard, applies physics, detects Platform/Present contact, collects Golden Present, encounters Enemy.</p>
-<p>Platform — stable starting ledge; Santa can land on it.</p>
-<p>Present — spawns falling clones; each falls and becomes a ledge or resets.</p>
-<p>Golden Present — collectible; tells the shared Score to change once.</p>
-<p>Enemy — challenge; checks contact with Santa.</p>
-<p>Cloud and Rain — independent weather effects; never change gameplay rules.</p>
-<p>Relationships: Stage → Start Game → all sprites; Santa → landing → Platform/Present; Santa ↔ Golden Present/Enemy; Score → Stage → victory/defeat.</p>
-<h3>3. VARIABLE REGISTRY (already created in the SB3)</h3>
-<p>Global variables are for all sprites and begin with capital letters. Sprite-local variables are for this sprite only and begin with "local ".</p>
-<p>Gravity = 1 — positive amount subtracted from vertical velocity each update</p>
-<p>Move Speed = 5 — horizontal movement per update</p>
-<p>Jump Minimum = 8 — minimum launch speed</p>
-<p>Jump Maximum = 20 — maximum launch speed</p>
-<p>Fall Limit = 14 — maximum downward speed</p>
-<p>Score = 0 — golden presents or progress points</p>
-<p>Difficulty = 1 — challenge level</p>
-<p>Game State = ready — ready, playing, won, lost</p>
-<p>Spawn Interval = 2 — seconds between falling presents</p>
-<p>Santa (local):</p>
-<p>local velocity y = 0 — vertical motion</p>
-<p>local jump charge = 0 — stored jump strength</p>
-<p>local grounded = 0 — 1 when supported</p>
-<p>local jump held = 0 — previous space-key state</p>
-<p>local player x = 0 — horizontal position before a move</p>
-<p>local steps = 0 — remaining vertical pixels in this update</p>
-<p>local touching before = 0 — whether the sprite overlapped a platform before stepping</p>
-<p>Present (local):</p>
-<p>local fall speed = 2 — downward movement</p>
-<p>local settled = 0 — 1 when the present rests</p>
-<p>Golden Present (local):</p>
-<p>local collected = 0 — prevents duplicate collection</p>
-<p>Platform (local):</p>
-<p>No local variables needed initially.</p>
-<p>Enemy (local):</p>
-<p>local speed = 3 — movement amount</p>
-<p>Cloud (local):</p>
-<p>local speed = 1 — drift amount</p>
-<p>Rain (local):</p>
-<p>local fall speed = 5 — weather motion</p>
-<h3>4. OBJECT BLUEPRINTS AND FOUNDATIONAL PSEUDOCODE</h3>
-<p>Translate these instructions into Scratch blocks using your own scripts. [DESIGN CHALLENGE] means you must design the logic yourself. Procedures are named custom blocks unless marked as events. No artificial waits in motion loops; the editor refreshes the screen automatically. Use wait only for actual timing (for example, spawn interval).</p>
-<h3>STAGE</h3>
-<p>Purpose: initialize rules, coordinate game states and decide when play ends.</p>
-<p>Inputs: green flag, Game Won, Game Lost broadcasts. Backdrops: Moonlit peaks, Storm frontier.</p>
-<p>Procedures: Initialize Game, Check Game Rules.</p>
-<p>When green flag clicked:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set all global variables to the starting values in section 3</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  switch backdrop to Moonlit peaks</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set Game State to playing</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  broadcast Start Game</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  forever:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if Game State = playing:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      [DESIGN CHALLENGE: create Check Game Rules — decide the scoring target and the victory condition, and broadcast Game Won once.]</div>
-<p>When I receive Game Won: [DESIGN CHALLENGE: change state and present a clear victory message.]</p>
-<p>When I receive Game Lost: [DESIGN CHALLENGE: change state and present a clear defeat message.]</p>
-<p>Test: restart from green flag resets score and state; the game cannot keep scoring after ending.</p>
-<h3>SANTA</h3>
-<p>Purpose: handle player controls, physics and visual feedback.</p>
-<p>Inputs: Start Game, left/right arrows, Space. Costumes: Idle, Run A, Run B, Hero takeoff, Aerial tuck, Dive, Hero landing.</p>
-<p>Procedures: Read Movement, Charge Jump, Apply Gravity and Landing, Animate Santa.</p>
-<p>When I receive Start Game:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  go to x: 0 y: -85</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  show</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set local velocity y, local grounded, local jump charge, local jump held to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  forever:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if Game State = playing:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      Read Movement</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      Charge Jump</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      Apply Gravity and Landing</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      Animate Santa</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      [DESIGN CHALLENGE: stop the game if Santa reaches the bottom edge; set Game State to lost and broadcast Game Lost once.]</div>
-<p>Read Movement:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set local player x to x position</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  if left arrow pressed: change x by (0 - Move Speed); point left</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  if right arrow pressed: change x by Move Speed; point right</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  [DESIGN CHALLENGE: prevent leaving the left/right edges; use local player x to undo a move if necessary.]</div>
-<p>Charge Jump:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  if Space pressed:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if local grounded = 1:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      if local jump held = 0: set local jump charge to Jump Minimum</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      otherwise: if local jump charge &lt; Jump Maximum: change local jump charge by 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    set local jump held to 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  otherwise:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if local jump held = 1 AND local grounded = 1 AND 0 &lt; local jump charge:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      set local velocity y to local jump charge</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      set local grounded to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    set local jump held to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    set local jump charge to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  [DESIGN CHALLENGE: cancel a stored charge if the player walks off an edge.]</div>
-<p>Apply Gravity and Landing (one shared one-way collision routine):</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set local grounded to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  change local velocity y by (0 - Gravity)</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  if local velocity y &lt; (0 - Fall Limit): set local velocity y to (0 - Fall Limit)</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  if 0 &lt; local velocity y:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    change y by local velocity y</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  otherwise:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    set local steps to absolute value of local velocity y</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    repeat until local steps = 0:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      set local touching before to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      if touching Platform OR touching Present: set local touching before to 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      change y by -1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      if local touching before = 0 AND (touching Platform OR touching Present):</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">        change y by 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">        set local velocity y to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">        set local grounded to 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">        set local steps to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      otherwise: change local steps by -1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  The one-pixel descent checks contact from above before accepting a landing. Ascending passes through ledges. First test on the static Platform; moving presents may need extra overlap correction. Use compact collision costumes and adjust the code if a wide animation changes landing behavior.</div>
-<p>Animate Santa:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  [DESIGN CHALLENGE: choose a costume using grounded, upward/downward velocity, charge and horizontal input. Use Run A/Run B for running; keep switching speed reasonable. Add takeoff and landing poses.]</div>
-<p>Test: walk left/right, tap Space for a small jump, hold/release for a larger jump, pass upward through a ledge, land from above, walk off, never jump repeatedly in midair.</p>
-<h3>PLATFORM</h3>
-<p>Purpose: starting ice ledge and early collision test.</p>
-<p>Inputs: Start Game. Costume: Ice ledge. Procedure: Place Ledge.</p>
-<p>When I receive Start Game:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  show</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  go to x: 0 y: -150</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  use the provided ledge size (adjust to give Santa a safe start)</div>
-<p>Test: Santa falls onto the ledge and stands without sinking.</p>
-<h3>PRESENT</h3>
-<p>Purpose: falling objects that can become new ledges. Each clone owns its local fall speed and settled flag.</p>
-<p>Inputs: Start Game, when I start as a clone. Costumes: Red, Ice blue, Emerald.</p>
-<p>Procedures: Spawn Present, Fall and Settle.</p>
-<p>When I receive Start Game:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  hide</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  forever:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if Game State = playing:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      create clone of myself</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      wait Spawn Interval seconds</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    otherwise: wait until Game State = playing</div>
-<p>When I start as a clone:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  choose a costume</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  go to random x between -200 and 200, y: 170</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set local fall speed to 2; set local settled to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  show</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  repeat until NOT (Game State = playing):</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if local settled = 0:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      change y by (0 - local fall speed)</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      [DESIGN CHALLENGE: stop a present above the starting ledge or a settled present. Think about clone contact, overlap correction and avoiding self-contact. Begin with the starting ledge only.]</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      [DESIGN CHALLENGE: remove/reset presents outside the play area; control the number of clones.]</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  delete this clone</div>
-<p>Test: a single present falls; multiple clones spawn; no endless pile of invisible clones.</p>
-<h3>GOLDEN PRESENT</h3>
-<p>Purpose: reward exploration once per collectible. Inputs: Start Game, touching Santa. Costume: Gold.</p>
-<p>Procedure: Award Points.</p>
-<p>When I receive Start Game:</p>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  set local collected to 0</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  go to x: 145 y: 65</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  show</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">  forever:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">    if Game State = playing AND local collected = 0 AND touching Santa:</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      set local collected to 1</div>
-<div style="white-space:pre-wrap;font-family:monospace;overflow-wrap:anywhere">      [DESIGN CHALLENGE: choose the score increase and hide or relocate the collectible; reset local collected only after relocating it safely.]</div>
-<p>Test: touching a golden present increases Score once, not every frame.</p>
-<h3>ENEMY</h3>
-<p>Purpose: obstacle with meaningful risk. Inputs: Start Game; touching Santa. Costume: Frost brute. Procedure: Enemy Behavior.</p>
-<p>[DESIGN CHALLENGE: design an enemy movement pattern, how it spawns or resets, and a fair consequence when touching Santa. Test that the consequence triggers only once per contact.]</p>
-<p>Test: the enemy creates a predictable challenge without unavoidable damage.</p>
-<h3>CLOUD AND RAIN</h3>
-<p>Purpose: optional moving atmosphere. Inputs: Start Game. Costumes: Storm cloud, Rain streaks.</p>
-<p>[DESIGN CHALLENGE: drift clouds horizontally and wrap them; make rain fall and reset above the stage. Neither should block Santa.]</p>
-<p>Test: background motion is visible but never affects collision or score.</p>
-<h3>5. IMPLEMENTATION ORDER</h3>
-<h3>1. Inspect variable scopes and costumes; save your own editable SB3.</h3>
-<h3>2. Initialize the Stage, place the ledge, and build Santa movement.</h3>
-<h3>3. Implement charged jump, gravity, one-way collision; test before adding more.</h3>
-<h3>4. Write the animation logic; implement one falling present, then clones.</h3>
-<h3>5. Design settling, collection, enemy behavior, score, win/lose and difficulty rules.</h3>
-<h3>6. Add original feature and weather, test edge cases, refine and save.</h3>
-<p>You may change the plan after testing. Record what changed and why. An unsuccessful attempt can still be useful evidence of learning. Your final assessment measures your own programming, not simply translating supplied lines.</p>
-<h3>6. DEVELOPMENT TEST LOG</h3>
-<p>For each feature, record: expected behavior | actual behavior | what you changed.</p>
-<p>Start with movement and one platform. Do not try to build everything at once.</p><h3>Before submitting your project</h3><ol><li>Restart with the green flag and test the entire game from the beginning.</li><li>Test short and charged jumps, landing, falling, collection and ending the game. Fix one bug at a time.</li><li>Save the editable .sb3 file using File → Save to your computer. Open the saved file to confirm it works.</li><li>Attach the SB3 to the Santa Jump project assignment in Google Classroom and turn it in by Dec 16. The daily reflection form does not turn in your game.</li></ol></section><section class="panel mastery" id="masteryTwo" data-question="two"><h2>Daily Development Reflection</h2><p>Submit this same log after each work session. On Dec 16, your teacher evaluates the accumulated evidence for four daily work grades, not one grade per calendar date. Start a fresh response each session; describe new work, not a copy of yesterday’s reflection. All three prompts matter. Specific, honest troubleshooting counts even when code does not work yet. After reviewing your response, copy it, paste it into the school Form and submit; repeat the process for each new work session.</p><div class="scaffold" data-assembler="two"><div data-answer-part data-type="open-response"><label for="reflection0">Development Focus: What mechanic or feature are you working on today? Explain how it is supposed to function.</label><textarea id="reflection0" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div><div data-answer-part data-type="open-response"><label for="reflection1">Development Progress: What specific progress did you make today? Describe what you programmed, tested, improved or corrected.</label><textarea id="reflection1" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div><div data-answer-part data-type="open-response"><label for="reflection2">Challenges and Problem-Solving: What challenges or bugs did you encounter? What did you try, and what did you learn?</label><textarea id="reflection2" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div></div><div class="response response-builder" data-response-builder="two">
+<main class="wrap"><article class="notebook"><section class="panel target" id="learningTarget"><h2>Learning Target</h2><p data-slot="learning-target">I can plan, program and test an original vertical jumping game because organized algorithms and reliable rules create a playable experience.</p><p><strong>Priority TEKS:</strong> <span data-slot="priority-teks">§127.672(d)(2)(B), (4)(C–F,H–L), (3)(A–B) — selected programming, problem solving and testing outcomes.</span></p></section><section class="panel starter-roadmap" id="partRoadmap"><h2>Santa Jump — Your Project</h2><p>Build a vertical platform game. Guide Santa up a mountain of presents, gather golden gifts, chain jumps using cookies, and reach the sleigh. No enemies are required. Use this guide every work session.</p><p><a class="btn" download="Santa Jump Starter.sb3" href="data:application/octet-stream;base64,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">Download starter SB3</a></p><p>Open installed TurboWarp, choose File → Load from your computer, and select the starter. It contains artwork, sprites, variables, lists and messages but no code. Save your own editable copy before starting.</p><h3>Project calendar</h3><ul><li>Dec 9: inspect the blueprint and begin Stage and Santa.</li><li>Dec 10–15: build, test, debug and submit your daily log after each work session.</li><li>Dec 16: turn in your finished SB3 in Google Classroom.</li><li>Dec 17: assessment.</li><li>Dec 18: recovery and play/showcase.</li></ul><p><a href="#blueprint">Blueprint</a> · <a href="#library">Script library</a> · <a href="#masteryTwo">Daily log</a></p></section>
+<section class="panel learn" id="groupLearn"><h2>Understand the plan</h2><p>A procedure is a reusable group of instructions. A parameter is an input that changes what a procedure does. A clone is an independent copy of a sprite. A world coordinate tells us where an object really is; a screen coordinate tells us where it is drawn. Camera scrolling subtracts the camera height from the world height.</p><p>PS means pseudocode. It describes every step of the algorithm in ordinary language; your job is to translate it into Scratch blocks. Indentation means the lines belong inside the loop or condition above them. A colon means place the instruction inside that condition. Each event needs its own script; each define needs its own My Blocks definition.</p><p>Use Variables for set/change and lists, Operators for arithmetic, comparisons and absolute value, Control for loops and if/else, Sensing for keys, Motion and Looks for drawing, Events for message hats. For multiple conditions, nest the green and blocks. For “not (a &lt; b)” use the green not block around the comparison. “Delete all items of” several lists means one block per list.</p></section>
+<section class="panel perform" id="perform"><h2 id="blueprint">1 · Blueprint</h2><p>Read the UML-style object map: each box has the object name, the data it uses, and its behavior. Scratch is not class-based, but this map helps us plan who owns each script. Stage variables and lists are global (for all sprites); local variables in each sprite are for this sprite only. Clones inherit their own independent local values.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px"><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Stage</strong><hr><small>Data</small><p>State, Level, Height, Gift Goal, Cookie Goal, Golden Gifts, Cookies, Santa X, Santa Y, Camera, Goal X, Goal Y, Build X, Build Y, i, j, n, Gap</p><hr><small>Behavior</small><p>Create Level; coordinate state</p></div><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Santa</strong><hr><small>Data</small><p>vy, grounded, charge, held, old Y, next Y, k, landing, boost</p><hr><small>Behavior</small><p>Move and Jump; Land</p></div><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Blocks</strong><hr><small>Data</small><p>index, clone, wx, wy</p><hr><small>Behavior</small><p>Spawn and draw platform clones</p></div><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Sleigh</strong><hr><small>Data</small><p>Reads Goal X, Goal Y</p><hr><small>Behavior</small><p>Show goal; advance level</p></div><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Cookies</strong><hr><small>Data</small><p>index, clone, wx, wy</p><hr><small>Behavior</small><p>Spawn; collect air jumps</p></div><div style="border:1px solid #9e85c1;border-radius:8px;padding:10px"><strong>Golden Presents</strong><hr><small>Data</small><p>index, clone, wx, wy</p><hr><small>Behavior</small><p>Spawn; collect golden gifts</p></div></div><h3>How objects communicate</h3><p>Stage → Clear Level → old clones disappear.</p><p>Stage → Create Level → coordinate lists → Build Level → Blocks, Cookies, Golden Presents create clones.</p><p>Stage → Reset Santa → Santa starts on first block. Santa updates world position and Camera → all objects draw relative to Camera. Sleigh → State = next → Stage creates next level.</p><p>Each platform is 64 × 18; Santa is 32 × 40. Platform top + Santa half-height = 29. The world origin is the starting block; screen y = world y − Camera − 120. Regular platforms rise 36 pixels, with random horizontal changes up to 25. Cookies rise 60 pixels near the end; one cookie grants one midair jump. Golden gifts are optional collectibles.</p><h3>Build order</h3><ol><li>Stage ST1–ST2, Blocks scripts, Santa SA1–SA3. Test movement and landing.</li><li>Cookies and Golden Presents: test clone creation and collection.</li><li>Sleigh: test level transitions and victory. Retry with green flag.</li><li>Test the entire game. If done early, customize visuals, sounds, difficulty or add your own mechanic.</li></ol><h2 id="library">2 · Complete pseudocode library</h2><p>Open one script at a time. Before building, answer yourself: which object owns this code, and which Scratch blocks translate the lines? All required logic is provided. Do not paste PS into TurboWarp: build it using blocks. No tiny wait timers are needed in motion loops.</p><h3>Stage</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>ST1 · Start and advance levels</strong></summary><p><strong>Where does it go?</strong> Stage — green flag event.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when green flag clicked
+set Level to 1
+set Golden Gifts to 0
+set State to ready
+switch backdrop to Winter Sky
+Create Level (400) (3) (2)
+forever
+  if State = next
+    change Level by 1
+    if Level = 2
+      Create Level (700) (5) (3)
+    else
+      if Level = 3
+        Create Level (1000) (7) (4)
+      else
+        set State to won
+        switch backdrop to Victory
+  if State = lost
+    switch backdrop to Try Again</pre><p><strong>Test:</strong> Green flag restarts level 1 and resets gifts.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>ST2 · Create Level (height) (golden presents) (final cookies)</strong></summary><p><strong>Where does it go?</strong> Stage — My Blocks, three number inputs. Do not select run without screen refresh.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">define Create Level (height) (golden presents) (final cookies)
+set State to ready
+broadcast Clear Level and wait
+set Height to height
+set Gift Goal to golden presents
+set Cookie Goal to final cookies
+set Cookies to 0
+set Camera to 0
+delete all items of Block X, Block Y, Gift X, Gift Y, Cookie X, Cookie Y
+set Build X to 0
+set Build Y to 0
+add Build X to Block X
+add Build Y to Block Y
+repeat until not (Build Y &lt; Height - 60 * Cookie Goal)
+  change Build X by pick random -25 to 25
+  if Build X &lt; -170: set Build X to -170
+  if 170 &lt; Build X: set Build X to 170
+  change Build Y by 36
+  if Height - 60 * Cookie Goal &lt; Build Y
+    set Build Y to Height - 60 * Cookie Goal
+  add Build X to Block X
+  add Build Y to Block Y
+set n to length of Block X
+set i to 1
+repeat Gift Goal
+  set j to 1 + round (i * (n - 1) / (Gift Goal + 1))
+  add item j of Block X to Gift X
+  add (item j of Block Y + 30) to Gift Y
+  change i by 1
+repeat Cookie Goal
+  change Build Y by 60
+  add Build X to Cookie X
+  add Build Y to Cookie Y
+set Goal X to Build X
+set Goal Y to Height + 55
+broadcast Build Level and wait
+broadcast Reset Santa and wait
+set State to playing</pre><p><strong>Test:</strong> Lists contain matching x/y pairs; ordinary 36-pixel steps are reachable, cookies form a vertical final chain. Use height at least 60 × cookies + 100 and gift count smaller than block count.</p></details><h3>Santa Sprite</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>SA1 · Reset and game loop</strong></summary><p><strong>Where does it go?</strong> Santa — two separate event scripts.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when I receive Reset Santa
+set Santa X to 0
+set Santa Y to 29
+set vy to 0
+set grounded to 1
+set charge to 0
+set held to 0
+set boost to 0
+switch costume to Idle
+go to x: Santa X y: (Santa Y - Camera - 120)
+show
+
+when green flag clicked
+set rotation style left-right
+forever
+  if State = playing
+    Move and Jump
+    Land
+    if Camera &lt; Santa Y - 100: set Camera to Santa Y - 100
+    go to x: Santa X y: (Santa Y - Camera - 120)
+    if Santa Y &lt; Camera - 60
+      set State to lost
+      hide
+    if grounded = 1
+      switch costume to Idle
+    else
+      switch costume to Jump</pre><p><strong>Test:</strong> Santa starts standing on the first block without shaking.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>SA2 · Movement and charge</strong></summary><p><strong>Where does it go?</strong> Santa — My Blocks: Move and Jump.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">define Move and Jump
+if left arrow pressed
+  change Santa X by -5
+  point in direction -90
+if right arrow pressed
+  change Santa X by 5
+  point in direction 90
+if Santa X &lt; -210: set Santa X to -210
+if 210 &lt; Santa X: set Santa X to 210
+if Space pressed
+  if grounded = 1
+    if held = 0: set charge to 10
+    else
+      if charge &lt; 14: change charge by 1
+  set held to 1
+else
+  if held = 1
+    if grounded = 1 and 0 &lt; charge
+      set vy to charge
+    else
+      if 0 &lt; Cookies
+        change Cookies by -1
+        set vy to 14
+  set held to 0
+  set charge to 0</pre><p><strong>Test:</strong> Hold then release Space; longer hold jumps higher. A cookie allows one extra jump in the air.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>SA3 · Gravity and one-way landing</strong></summary><p><strong>Where does it go?</strong> Santa — My Blocks: Land.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">define Land
+set old Y to Santa Y
+change vy by -1
+if vy &lt; -16: set vy to -16
+set next Y to Santa Y + vy
+set grounded to 0
+set landing to -99999
+if not (0 &lt; vy)
+  set k to 1
+  repeat length of Block X
+    if (abs(Santa X - item k of Block X) &lt; 42)
+      if not (old Y &lt; item k of Block Y + 29)
+        if not (item k of Block Y + 29 &lt; next Y)
+          if landing &lt; item k of Block Y + 29
+            set landing to item k of Block Y + 29
+    change k by 1
+if landing = -99999
+  set Santa Y to next Y
+  set charge to 0
+else
+  set Santa Y to landing
+  set vy to 0
+  set grounded to 1</pre><p><strong>Test:</strong> Jump through a platform from below; land on its top. Standing stays at exactly the same world height.</p></details><h3>Blocks Sprite</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Blocks · Create clones</strong></summary><p><strong>Where does it go?</strong> Blocks — Build Level and Clear Level events.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when green flag clicked
+set clone to 0
+hide
+
+when I receive Build Level
+if clone = 0
+  set index to 1
+  repeat length of Block X
+    set wx to item index of Block X
+    set wy to item index of Block Y
+    set clone to 1
+    create clone of myself
+    set clone to 0
+    change index by 1
+
+when I receive Clear Level
+if clone = 1: delete this clone
+else: hide</pre><p><strong>Test:</strong> Original stays hidden; each clone inherits its own world coordinates.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Blocks · Draw and interact</strong></summary><p><strong>Where does it go?</strong> Blocks — clone event.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when I start as a clone
+switch costume to pick random 1 to 3
+forever
+  if State = playing
+    if abs(wy - Camera - 120) &lt; 175
+      go to x: wx y: (wy - Camera - 120)
+      show
+    else
+      hide
+
+  else
+    hide</pre><p><strong>Test:</strong> Objects scroll together; platforms remain stationary in world coordinates.</p></details><h3>Cookies Sprite</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Cookies · Create clones</strong></summary><p><strong>Where does it go?</strong> Cookies — Build Level and Clear Level events.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when green flag clicked
+set clone to 0
+hide
+
+when I receive Build Level
+if clone = 0
+  set index to 1
+  repeat length of Cookie X
+    set wx to item index of Cookie X
+    set wy to item index of Cookie Y
+    set clone to 1
+    create clone of myself
+    set clone to 0
+    change index by 1
+
+when I receive Clear Level
+if clone = 1: delete this clone
+else: hide</pre><p><strong>Test:</strong> Original stays hidden; each clone inherits its own world coordinates.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Cookies · Draw and interact</strong></summary><p><strong>Where does it go?</strong> Cookies — clone event.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when I start as a clone
+
+forever
+  if State = playing
+    if abs(wy - Camera - 120) &lt; 175
+      go to x: wx y: (wy - Camera - 120)
+      show
+    else
+      hide
+    if abs(Santa X - wx) &lt; 25 and abs(Santa Y - wy) &lt; 26
+      change Cookies by 1
+      delete this clone
+  else
+    hide</pre><p><strong>Test:</strong> Objects scroll together; each collected item disappears and changes its counter once.</p></details><h3>Golden Presents Sprite</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Golden Presents · Create clones</strong></summary><p><strong>Where does it go?</strong> Golden Presents — Build Level and Clear Level events.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when green flag clicked
+set clone to 0
+hide
+
+when I receive Build Level
+if clone = 0
+  set index to 1
+  repeat length of Gift X
+    set wx to item index of Gift X
+    set wy to item index of Gift Y
+    set clone to 1
+    create clone of myself
+    set clone to 0
+    change index by 1
+
+when I receive Clear Level
+if clone = 1: delete this clone
+else: hide</pre><p><strong>Test:</strong> Original stays hidden; each clone inherits its own world coordinates.</p></details><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>Golden Presents · Draw and interact</strong></summary><p><strong>Where does it go?</strong> Golden Presents — clone event.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when I start as a clone
+
+forever
+  if State = playing
+    if abs(wy - Camera - 120) &lt; 175
+      go to x: wx y: (wy - Camera - 120)
+      show
+    else
+      hide
+    if abs(Santa X - wx) &lt; 25 and abs(Santa Y - wy) &lt; 26
+      change Golden Gifts by 1
+      delete this clone
+  else
+    hide</pre><p><strong>Test:</strong> Objects scroll together; each collected item disappears and changes its counter once.</p></details><h3>Sleigh Sprite</h3><details style="margin:12px 0;border:1px solid #c8b6df;border-radius:8px;padding:12px"><summary><strong>SL1 · Draw and finish</strong></summary><p><strong>Where does it go?</strong> Sleigh — green flag event.</p><p><strong>How do you build it?</strong> Identify the event hat or My Blocks definition, then translate each indented line into blocks. Use Events, Control, Variables, Operators, Motion, Looks and Sensing as needed.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1fa;padding:12px;color:#25243b;border-radius:6px">when green flag clicked
+hide
+forever
+  if State = playing
+    if abs(Goal Y - Camera - 120) &lt; 175
+      go to x: Goal X y: (Goal Y - Camera - 120)
+      show
+    else
+      hide
+    if abs(Santa X - Goal X) &lt; 40 and abs(Santa Y - Goal Y) &lt; 30
+      set State to next
+      hide
+  else
+    hide</pre><p><strong>Test:</strong> Reach the sleigh to advance; after level 3 the victory screen appears.</p></details><h2>3 · Finish and submit</h2><ul><li>Test short and charged jumps, landing without jitter, falling, collection, final cookie chain, level changes and restart.</li><li>Save editable SB3 to your computer. Reopen it and confirm it works.</li><li>Attach the SB3 to the Santa Jump Google Classroom assignment by Dec 16. The daily log is separate.</li></ul></section><section class="panel mastery" id="masteryTwo" data-question="two"><h2>Daily Development Reflection</h2><p>At the end of each work session, submit a fresh log describing your actual work. Be specific about the scripts you built, tests you ran, problems you encountered and how you solved them. Create your response, copy it, paste it into the school Form and submit.</p><div class="scaffold" data-assembler="two"><div data-answer-part data-type="open-response"><label for="reflection0">Development Focus: What mechanic or feature are you working on today? Explain how it is supposed to function.</label><textarea id="reflection0" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div><div data-answer-part data-type="open-response"><label for="reflection1">Development Progress: What specific progress did you make today? Describe what you programmed, tested, improved or corrected.</label><textarea id="reflection1" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div><div data-answer-part data-type="open-response"><label for="reflection2">Challenges and Problem-Solving: What challenges or bugs did you encounter? What did you try, and what did you learn?</label><textarea id="reflection2" data-open-response rows="3" placeholder="Describe your actual work in complete sentences."></textarea></div></div><div class="response response-builder" data-response-builder="two">
  <div class="actions response-create-actions"><button class="btn copy-action create-response" data-question="two" type="button">Create My Response</button></div>
  <div class="response-preview-shell" aria-label="Read-only constructed response">
  <div class="preview-header"><strong>My Response — Preview Only</strong><span class="preview-readonly">Read only · Not a typing area</span></div>
@@ -332,7 +382,7 @@ textarea::placeholder,input::placeholder{color:#68604f;opacity:1}
 */
 // Inspection is tied to the canonical master pathname; copied Tech/CS/AAVTC lessons always use copy-gated submission.
 const IS_MASTER_TEMPLATE=/\/templates\/(?:7th-grade\/)?wayfinder-master\.html$/.test(window.location.pathname);
-const WAYFINDER_CONFIG={"mode":"STARTER","imagePools":{"target":[],"temperature":[],"labs":[],"comics":[],"skits":[]},"destinations":{"q2":"https://docs.google.com/forms/d/e/1FAIpQLSd0OVYW0cuObc1FCSQy55eSm6UNFcPTX_R9QROBtXrEF84fXw/viewform?usp=pp_url&entry.1954781253=211020130101"}};
+const WAYFINDER_CONFIG={"mode":"STARTER","imagePools":{"target":[],"temperature":[],"labs":[],"comics":[],"skits":[]},"destinations":{"q2":"https://docs.google.com/forms/d/e/1FAIpQLSd0OVYW0cuObc1FCSQy55eSm6UNFcPTX_R9QROBtXrEF84fXw/viewform?usp=pp_url&entry.1954781253=211020120101"}};
 const $=(selector,root=document)=>root.querySelector(selector);
 const $$=(selector,root=document)=>Array.from(root.querySelectorAll(selector));
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
