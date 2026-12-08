@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.34</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Winter Tumbler v0.35</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101c35;color:#fff;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:650px;margin:auto;padding:10px}h1{margin:0;font-size:24px;letter-spacing:2px}canvas{display:block;width:100%;max-height:75dvh;object-fit:contain;background:#172849;border-radius:16px;touch-action:none}button{background:#29476b;color:white;border:1px solid #87b3cc;border-radius:15px;font:bold 18px system-ui;padding:12px 24px;touch-action:none;user-select:none}button:active{background:#bc4255}.controls{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.controls div{display:flex;gap:5px}.controls button{padding:12px 10px;min-width:42px;font-size:15px}.controls{gap:5px}small{color:#acd0e6}
-#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.34</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
+#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>WINTER TUMBLER <small style="font-size:13px;letter-spacing:0">v0.35</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><p id="menubank"></p><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
 'use strict';
 const c=document.querySelector('canvas'),g=c.getContext('2d'),W=480,H=700;
 let p,boxes,cookies,sparks,stage=1,cam,peak,goal,clock=0,state='intro',held={},buffer=0,fallLimit,score=0,attemptScore=0,seed=1,shake=0,flash=0;
@@ -109,8 +109,19 @@ function stunt(type){p.stuntType=type;p.stuntLen=type===2?30:type===1?36:24;p.st
 function heroLand(x,y){p.stunt=0;p.land=16;p.impacts.push({x,y,life:20});shake=Math.max(shake,5)}
 function spendStamina(cost){if(p.stamina+p.reserve+1e-6<cost){cookieMessage="NOT ENOUGH STAMINA";flash=18;return false}const normal=Math.min(p.stamina,cost);p.stamina-=normal;p.reserve=Math.max(0,p.reserve-(cost-normal));return true}
 function jumpCost(power){return Math.round(10+30*Math.pow(power,1.585))}
+let victoryFrame=0,victoryStart={x:0,y:0};
+function beginVictory(){missed+=gold.filter(a=>!a.collected).length;gold=[];wallet+=gifts;saveShop();state='victory';held={};buffer=0;victoryFrame=0;victoryStart={x:p.x,y:p.y};p.ground=null;p.charging=false;p.charge=0;p.stunt=0;p.trail=[];p.impacts=[];sparks=[];flash=0}
+function victoryStep(){
+ victoryFrame++;const t=clamp(victoryFrame/22,0,1),ease=t*t*(3-2*t);
+ p.x=mix(victoryStart.x,170,ease);p.y=mix(victoryStart.y,goal-75,ease)-Math.sin(Math.PI*t)*48;p.vx=0;p.vy=0;
+ cam=mix(cam,goal-430,.10);
+ if(victoryFrame===22){heroLand(170,goal-45);shake=12;burst(170,goal-45,'#ffe29b',40)}
+ if(p.land)p.land--;for(const a of p.impacts)a.life--;p.impacts=p.impacts.filter(a=>a.life>0);
+ for(const a of sparks){a.x+=a.vx;a.y+=a.vy;a.vy+=.12;a.life--}sparks=sparks.filter(a=>a.life>0);shake*=.83;
+ if(victoryFrame>=105){state='win';showShop()}
+}
 function step(){
-clock++;if(state==='falling'){fallAnim++;p.vy=Math.min(29,p.vy+.7);p.y+=p.vy;cam=mix(cam,p.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){gifts=0;state='dead'}return}if(state!=='play')return;
+clock++;if(state==='victory'){victoryStep();return}if(state==='falling'){fallAnim++;p.vy=Math.min(29,p.vy+.7);p.y+=p.vy;cam=mix(cam,p.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){gifts=0;state='dead'}return}if(state!=='play')return;
 if(config.enemies){elfClock++;if(elfClock>=config.interval&&boxes.filter(b=>b.elf&&!b.leaving).length<config.enemies){spawnElf();elfClock=0}}
 if(bumpCooldown)bumpCooldown--;
 const dir=(held.right?1:0)-(held.left?1:0);
@@ -168,7 +179,7 @@ for(const a of gold){if(!a.collected&&a.y>fallLimit){a.collected=true;missed++}}
 boxes=boxes.filter(b=>b===p.ground||(b.y<fallLimit+200&&(!b.elf||(!b.leaving||b.x>-100&&b.x<580))));cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
 fastFall=!p.ground&&p.vy>=20?fastFall+1:0;
 if(fastFall>=18){missed+=gold.filter(a=>!a.collected).length;gold=[];p.ground=null;held={};state='falling';fallAnim=0;p.vy=Math.max(10,p.vy);return}
-if(p.y+25<goal+12&&p.y>goal-110&&Math.abs(p.x-170)<75){missed+=gold.filter(a=>!a.collected).length;gold=[];wallet+=gifts;saveShop();state='win';showShop();held={};}
+if(p.y+25<goal+12&&p.y>goal-110&&Math.abs(p.x-170)<75){beginVictory();}
 cam=mix(cam,p.y-410,.11);
 for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.15;s.life--}sparks=sparks.filter(s=>s.life>0);shake*=.82;flash=Math.max(0,flash-1)
 }
@@ -176,19 +187,19 @@ function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,
 function ellipse(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
 function cookie(x,y){ellipse(x,y,12,12,'#d69a51');ellipse(x-2,y-2,10,10,'#f1c080');for(const [a,b] of [[-5,-4],[4,-5],[3,4],[-5,5]])ellipse(x+a,y+b,2,2,'#613729')}
 function santa(){
-const falling=state==="falling",air=!p.ground,t=1-p.stunt/p.stuntLen,flip=p.stunt&&air&&p.stuntType!==0,land=p.land/16,charge=p.charging?chargePower(p.charge):0;
-const crouch=p.ground?Math.max(land,charge*.85):0, tuck=flip?Math.sin(Math.PI*t):0;
-const direction=p.face||1, angle=falling?Math.PI/2+Math.sin(clock*.17)*.18:flip?direction*2*Math.PI*(t*t*(3-2*t)):air?clamp(p.vx*.055,-.6,.6):0;
+const winning=state==="victory"||state==="win",cheer=winning&&victoryFrame>=48,landing=winning&&victoryFrame>=22&&!cheer,falling=state==="falling",air=!p.ground,t=1-p.stunt/p.stuntLen,flip=p.stunt&&air&&p.stuntType!==0,land=p.land/16,charge=p.charging?chargePower(p.charge):0;
+const crouch=landing?Math.max(.25,1-(victoryFrame-22)/26):p.ground?Math.max(land,charge*.85):0, tuck=flip?Math.sin(Math.PI*t):0;
+const direction=p.face||1, angle=winning?(victoryFrame<22?2*Math.PI*victoryFrame/22:0):falling?Math.PI/2+Math.sin(clock*.17)*.18:flip?direction*2*Math.PI*(t*t*(3-2*t)):air?clamp(p.vx*.055,-.6,.6):0;
 const suit=outfits[skin].color,boot=catalog.Shoes[equipped.Shoes].color;
 g.save();g.translate(p.x+(charge>.75?Math.sin(clock*2.8)*(charge-.75)*5:0),p.y+12*crouch);g.rotate(angle);g.scale(1+.12*crouch,1-.17*crouch);
-const pose=falling?[[ -30,-19], [30,-19],[-29,23],[29,23]]:p.ground?[[-27-8*crouch,9+10*crouch],[27,5-19*land],[-16-9*crouch,30],[17+9*crouch,30]]:flip?[[-19+8*tuck,-12],[20-8*tuck,-10],[-13,24-17*tuck],[18,24-14*tuck]]:p.vy<0?[[-32,8],[31,-28],[-19,31],[18,13]]:[[-34,-17],[34,-13],[-26,25],[24,30]];
+const pose=cheer?[[-24,9],[27,-48],[-17,30],[17,30]]:landing?[[-31,31],[29,-13],[-25,31],[23,29]]:falling?[[ -30,-19], [30,-19],[-29,23],[29,23]]:p.ground?[[-27-8*crouch,9+10*crouch],[27,5-19*land],[-16-9*crouch,30],[17+9*crouch,30]]:flip?[[-19+8*tuck,-12],[20-8*tuck,-10],[-13,24-17*tuck],[18,24-14*tuck]]:p.vy<0?[[-32,8],[31,-28],[-19,31],[18,13]]:[[-34,-17],[34,-13],[-26,25],[24,30]];
 function limb(ax,ay,bx,by,cx,cy,color,width){g.strokeStyle="#172438";g.lineWidth=width+3;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.stroke();g.strokeStyle=color;g.lineWidth=width;g.stroke()}
 for(let i=0;i<2;i++){let d=i?1:-1,[x,y]=pose[i+2];limb(d*8,14,d*(15+6*crouch),20-10*tuck,x,y,suit,10);g.save();g.translate(x,y);g.rotate(d*.25);ellipse(0,0,10,6,boot);g.restore()}
-for(let i=0;i<2;i++){let d=i?1:-1,[x,y]=pose[i];limb(d*12,-2,d*22,3-8*tuck,x,y,suit,10);ellipse(x,y,6,6,"#fff9ec")}
+for(let i=0;i<2;i++){let d=i?1:-1,[x,y]=pose[i];limb(d*12,-2,d*22,3-8*tuck,x,y,suit,10);ellipse(x,y,6,6,"#fff9ec");if(cheer&&i===1){g.strokeStyle="#fff9ec";g.lineWidth=4;g.beginPath();g.moveTo(x-4,y-2);g.lineTo(x-5,y-13);g.moveTo(x+4,y-2);g.lineTo(x+5,y-12);g.stroke()}}
 ellipse(0,5,19,21,"#172438");ellipse(0,5,17,20,suit);ellipse(-5,1,7,11,"#ffffff19");rounded(-17,10,34,7,3,"#263148");rounded(-5,9,10,9,2,"#f6cc6e");
 ellipse(0,-15,15,15,"#ffd3b0");ellipse(0,-7,15,12,"#fff9ec");ellipse(direction*4,-15,4,3,"#f0a087");ellipse(-5,-18,2,2,"#263148");ellipse(5,-18,2,2,"#263148");ellipse(0,-8,3,2,"#a44a45");
 let swing=Math.sin(clock*.23)*5-direction*Math.min(10,Math.abs(p.vx));g.fillStyle=catalog.Hat[equipped.Hat].color;g.beginPath();g.moveTo(-16,-25);g.quadraticCurveTo(-12,-49,17+swing,-32);g.lineTo(13,-22);g.fill();rounded(-17,-28,34,8,4,"#fff9ed");ellipse(18+swing,-33,6,6,"#fff9ed");if(equipped.Hat===2){g.fillStyle="#b9efff";g.beginPath();g.moveTo(-15,-26);g.lineTo(-16,-42);g.lineTo(-6,-34);g.lineTo(0,-46);g.lineTo(7,-34);g.lineTo(16,-42);g.lineTo(15,-26);g.fill()}
-g.font="19px system-ui";g.textAlign="center";for(let i=0;i<2;i++){const k=i?"Right hand":"Left hand";g.fillText(catalog[k][equipped[k]].icon,pose[i][0],pose[i][1]+5)}g.restore();
+g.font="19px system-ui";g.textAlign="center";for(let i=0;i<2;i++){const k=i?"Right hand":"Left hand";if(!(cheer&&i===1))g.fillText(catalog[k][equipped[k]].icon,pose[i][0],pose[i][1]+5)}g.restore();
 }
 function heroEffects(){
 for(const a of p.trail){g.save();g.globalAlpha=a.life/12*.32;ellipse(a.x,a.y,13,19,"#a9e9ff");g.restore()}
@@ -213,7 +224,7 @@ ellipse(23,0,14,12,'#17242b');g.fillStyle='#91d5a6';g.beginPath();g.moveTo(15,-7
 for(const a of cookies)cookie(a.x,a.y);
 for(const a of gold){if(a.collected)continue;g.save();g.translate(a.x,a.y);g.rotate(Math.sin(clock*.07+a.x)*.3);g.shadowColor='#ffd45d';g.shadowBlur=22;rounded(-12,-11,24,22,4,'#eaa536');rounded(-14,-12,28,6,2,'#ffe08a');g.shadowBlur=0;g.fillStyle='#fff5b5';g.fillRect(-3,-12,6,23);g.fillRect(-12,-1,24,4);ellipse(-5,-13,6,3,'#fff5b5');ellipse(5,-13,6,3,'#fff5b5');g.restore()}
 // Finish: the actual sleigh, with two harnessed reindeer.
-g.save();g.translate(170,goal);g.fillStyle='#ffe7a0';g.font='bold 16px system-ui';g.textAlign='center';g.fillText('LAND HERE • SLEIGH',0,-78);
+g.save();g.translate(170,goal);g.fillStyle='#ffe7a0';g.font='bold 16px system-ui';g.textAlign='center';if(state!=='victory'&&state!=='win')g.fillText('LAND HERE • SLEIGH',0,-78);
 rounded(-72,-45,144,45,15,'#be354a');rounded(-75,-7,150,8,4,'#efb94e');g.strokeStyle='#f5cb75';g.lineWidth=5;g.beginPath();g.moveTo(-80,12);g.lineTo(68,12);g.quadraticCurveTo(91,10,93,-8);g.stroke();ellipse(-39,-46,28,13,'#d5a469');
 g.strokeStyle='#cda05f';g.lineWidth=2;g.beginPath();g.moveTo(65,-30);g.lineTo(135,-35);g.lineTo(220,-35);g.stroke();
 for(const dx of [120,205]){g.save();g.translate(dx,-30);ellipse(0,0,22,12,'#b77b4c');ellipse(21,-13,12,10,'#ce9563');ellipse(30,-10,6,5,dx===205?'#e94b56':'#704b3a');g.strokeStyle='#80583d';g.lineWidth=3;for(const x of [-12,10]){g.beginPath();g.moveTo(x,6);g.lineTo(x-8,20);g.stroke()}for(const x of [15,23]){g.beginPath();g.moveTo(x,-20);g.lineTo(x-3,-35);g.lineTo(x-9,-40);g.moveTo(x-3,-30);g.lineTo(x+5,-37);g.stroke()}g.restore()}g.restore();
@@ -229,6 +240,8 @@ if(state==='briefing'){
 g.fillStyle='#101b32db';g.fillRect(0,0,W,H);rounded(36,190,408,320,20,'#213957');g.textAlign='center';g.fillStyle='#d5eaff';g.font='bold 20px system-ui';g.fillText('MISSION '+stage+' / 50',240,234);
 g.fillStyle='#ffdb83';g.font='bold 58px system-ui';g.fillText(String(config.gold),240,306);g.font='bold 23px system-ui';g.fillText(config.gold===1?'GOLDEN PRESENT':'GOLDEN PRESENTS',240,344);
 g.fillStyle='#fff';g.font='16px system-ui';g.fillText('Climb back to the sleigh!',240,372);g.fillStyle='#ffdb83';g.font='bold 25px system-ui';g.fillText(config.height/10+' METERS TO GO!',240,407);g.fillStyle='#fff';g.font='15px system-ui';g.fillText(stage<=2?'Practice jumps • No cookies needed':config.enemies?'Save cookies for the finish • Ninja elves!':'Save cookies for the final air dodges!',240,432);rounded(100,450,280,44,12,'#287761');g.font='bold 18px system-ui';g.fillText('PRESS JUMP TO START',240,478);
+}else if(state==='victory'||state==='win'){
+ if(victoryFrame>=22){const a=clamp((victoryFrame-22)/18,0,1);g.save();g.globalAlpha=a;g.textAlign='center';rounded(24,112,432,110,17,'#10203cee');g.fillStyle='#ffe39a';g.font='bold 30px system-ui';g.fillText(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!',240,155);g.fillStyle='#fff';g.font='18px system-ui';g.fillText('Level '+stage+' complete • '+gifts+' gold banked',240,186);g.restore()}
 }else if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'WINTER TUMBLER':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?'Unbanked gold lost • Jump to retry':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Chain cookies upward. Land on gifts to rest.',240,365);g.fillText('Press jump to start',240,405)}}
 }
 let map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump'};
@@ -236,3 +249,4 @@ addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.code)&&stat
 for(let k of ['left','right','jump']){let b=document.getElementById(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);held[k]=true;if(k==='jump')inputJump()});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{held[k]=false;if(k==='jump')releaseJump(ev!=='pointerup')})}
 function toggle(){if(state==='play')state='pause';else if(state==='pause')state='play'}setup();openLevels();let last=performance.now(),acc=0;function frame(t){acc+=Math.min(t-last,50);last=t;while(acc>=16.6667){step();acc-=16.6667}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></html>
+
