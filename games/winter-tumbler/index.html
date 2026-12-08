@@ -25,7 +25,10 @@ const prevX=streamX;
 const speed=2.9;
 streamX=streamX<240?between(280,325):between(155,200);
 const gap=++rowIndex;
-boxes.push(box(streamX,y,between(65,100),between(28,65),speed));
+const narrow=gap%4===0;
+const gift=box(streamX,y,narrow?between(116,142):between(65,100),narrow?between(19,25):between(28,65),speed);
+if(narrow){gift.color='#8152b9';gift.spin*=1.25}
+boxes.push(gift);
 if(gap%2===1)cookies.push({x:(prevX+streamX)/2,y:(lastRouteY+y)/2-18,speed,taken:false});
 if(rand()<.40&&goal-200<y)spawnGold(streamX,y,speed);
 lastRouteY=y;
@@ -115,17 +118,6 @@ for(let side of [0,1]){g.fillStyle='#294861';g.beginPath();g.moveTo(side?W:0,0);
 g.save();g.translate(Math.sin(clock*2)*shake,-cam);
 for(const b of boxes){if(b.y<cam-100||cam+H+100<b.y)continue;g.save();g.translate(b.x,b.y+b.depth);g.rotate(b.angle);g.translate(0,-b.h/2);rounded(-b.w/2,0,b.w,b.h,5,b.color);rounded(-b.w/2-3,-4,b.w+6,10,3,b.color);g.fillStyle=b.ribbon;g.fillRect(-5,-4,10,b.h+4);g.fillRect(-b.w/2,b.h*.38,b.w,6);ellipse(-7,-5,8,4,b.ribbon);ellipse(7,-5,8,4,b.ribbon);g.restore()}
 for(const a of cookies)cookie(a.x,a.y);
-// Resolve solid side and underside contacts after top landings.
-for(const b of boxes){if(b===p.ground||b.collected)continue;
-const left=b.x-b.half,right=b.x+b.half,top=b.y,bottom=b.y+2*b.depth;
-if(p.x+11<=left||right<=p.x-11||p.y+25<=top||bottom<=p.y-22)continue;
-if(b.old+2*b.oldDepth<=prevY-22+4&&p.vy<b.speed){p.y=bottom+22;p.vy=Math.max(b.speed,1);p.dodge=0;continue}
-const fromLeft=prevX+11<=b.oldX-b.oldHalf+4,fromRight=b.oldX+b.oldHalf<=prevX-11+4;
-if(fromLeft||fromRight){p.x=fromLeft?left-11:right+11;p.vx=b.dx;continue}
-const pushLeft=p.x+11-left,pushRight=right-(p.x-11),pushDown=bottom-(p.y-22);
-if(pushDown<Math.min(pushLeft,pushRight)){p.y=bottom+22;p.vy=Math.max(b.speed,p.vy)}
-else{p.x=pushLeft<pushRight?left-11:right+11;p.vx=b.dx}
-}p.x=clamp(p.x,20,W-20);
 for(const a of gold){if(a.collected)continue;g.save();g.translate(a.x,a.y);g.rotate(Math.sin(clock*.07+a.x)*.3);g.shadowColor='#ffd45d';g.shadowBlur=22;rounded(-12,-11,24,22,4,'#eaa536');rounded(-14,-12,28,6,2,'#ffe08a');g.shadowBlur=0;g.fillStyle='#fff5b5';g.fillRect(-3,-12,6,23);g.fillRect(-12,-1,24,4);ellipse(-5,-13,6,3,'#fff5b5');ellipse(5,-13,6,3,'#fff5b5');g.restore()}
 // Finish: the actual sleigh, with two harnessed reindeer.
 g.save();g.translate(170,goal);g.fillStyle='#ffe7a0';g.font='bold 16px system-ui';g.textAlign='center';g.fillText('LAND HERE • SLEIGH',0,-78);
