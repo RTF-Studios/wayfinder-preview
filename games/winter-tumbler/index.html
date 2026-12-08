@@ -10,10 +10,10 @@ const between=(a,b)=>mix(a,b,rand()),colors=['#d63d57','#298f83','#e5a13b','#795
 function box(x,y,w,h,speed){return {x,y,w,h,speed,anchor:x,phase:between(0,6.28),angle:0,spin:between(.012,.035)*(rand()<.5?-1:1),drift:rand()<.65?between(-1.65,1.65):0,dx:0,half:w/2,depth:h/2,color:colors[Math.floor(rand()*colors.length)],ribbon:rand()<.5?'#ffe1a0':'#f7e7ef'}}
 function setup(retry=false){
 if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;
-levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;cam=-480;peak=0;fallLimit=550;goal=-1350;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-100;
+levelSeed=seed;boxes=[];cookies=[];gold=[];sparks=[];fallAnim=0;cam=-480;peak=0;fallLimit=550;goal=-1350;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;buffer=0;streamX=240;nextRow=-160;lastRouteY=0;
 p={x:240,y:-26,vx:0,vy:2.5,air:1,bank:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0};
-boxes.push(box(240,0,116,52,2.5));p.ground=boxes[0];
-for(let i=0;i<18;i++){spawnRow(nextRow);nextRow-=between(90,115)}
+boxes.push(box(240,0,116,52,2.9));p.ground=boxes[0];
+for(let i=0;i<12;i++){spawnRow(nextRow);nextRow-=between(150,180)}
 if(!gold.length){spawnGold(240,-165,2.8)}state='play';}
 function spawnGold(x,y,speed){
 const side=x<240?1:-1;
@@ -21,19 +21,17 @@ const gx=clamp(x+side*between(145,200),32,448);
 gold.push({x:gx,y:y-between(65,100),speed:speed*.95,depth:9,collected:false});giftTotal++;
 }
 function spawnRow(y){
-const rest=++rowIndex%4===0;
+const prevX=streamX;
 const speed=2.9;
-let direction=streamX<240?1:-1;
-streamX=clamp(streamX+direction*between(55,105),70,410);
-if(rest){
+streamX=streamX<240?between(280,325):between(155,200);
+const gap=++rowIndex;
 boxes.push(box(streamX,y,between(65,100),between(28,65),speed));
-if(rand()<.65&&goal-200<y)spawnGold(streamX,y,speed);
-}else{
-cookies.push({x:streamX,y,speed,taken:false});
-}
+if(gap%2===1)cookies.push({x:(prevX+streamX)/2,y:(lastRouteY+y)/2-18,speed,taken:false});
+if(rand()<.40&&goal-200<y)spawnGold(streamX,y,speed);
+lastRouteY=y;
 }
 
-let regular=0,rowIndex=0;
+let regular=0,rowIndex=0,lastRouteY=0;
 let gifts=0,missed=0, giftTotal=0,gold=[],fallAnim=0;
 let wind=0, cookieMessage="NOM! +1 DODGE";
 let levelSeed=1, streamX=240, nextRow=0, bestHeight=0;
@@ -92,8 +90,8 @@ for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,
 for(const a of cookies){if(!a.taken&&Math.hypot(p.x-a.x,p.y-a.y)<34){a.taken=true;cookieMessage=p.bank<2?"NOM! +1 DODGE":"NOM! BANK FULL";p.bank=Math.min(2,p.bank+1);attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
 peak=Math.min(peak,p.y);fallLimit=Math.min(fallLimit,peak+540);
 // Maintain one sparse, continuous stream with fixed difficulty.
-nextRow+=2.9;
-while(p.y-650<nextRow){spawnRow(nextRow);nextRow-=between(90,115)}
+nextRow+=2.9;lastRouteY+=2.9;
+while(p.y-650<nextRow){spawnRow(nextRow);nextRow-=between(150,180)}
 bestHeight=Math.max(bestHeight,Math.floor(-peak/10));
 for(const a of gold){if(!a.collected&&a.y>fallLimit){a.collected=true;missed++}}
 boxes=boxes.filter(b=>b===p.ground||b.y<fallLimit+200);cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
