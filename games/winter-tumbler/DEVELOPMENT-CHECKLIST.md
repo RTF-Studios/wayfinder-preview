@@ -81,6 +81,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Resource scaling by player count must be sublinear, not one-to-one. Proposed starting multipliers 1.00/1.35/1.65/1.90 for 1/2/3/4 players; tune cookie and gold separately. Preserve competition.
 
 ## 8. Themes, cinematic and content
+- [ ] Captain requirement: theme variants must use identical gameplay dimensions, collision geometry, origin/anchor points, pickup radii and timing for corresponding assets. Visual presentation only; platform shapes retain the same difficulty-dependent dimensions across themes. Opening animation, destination, platforms, collectibles, enemies and environment render modularly; player rig and collision stay invariant. Test seeded cross-theme physics parity.
 - [ ] Theme manager separates presentation from difficulty and universal mechanics; Christmas first, cargo crates/cargo plane alternative requested.
 - [ ] Theme-specific platforms, energy items, destination, enemy art, background, atmosphere, audio; proposed additional themes space, pirate, heaven, cyberpunk, prehistoric, office.
 - [ ] Opening cinematic: Santa falls from sleigh among presents, stabilizes skydive, rotates upright, superhero landing on starting present; proposed ~2.5s, skip retries, no gameplay resource/timer impact.
