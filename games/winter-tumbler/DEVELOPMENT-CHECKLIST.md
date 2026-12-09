@@ -71,6 +71,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Preserve campaign 1–50 and seeded Endless retries; no accidental impossible layouts from generation bugs.
 
 ## 6. Enemy studio
+- [ ] Later brainstorm: enemy and obstacle roster, distinct telegraphs, counterplay and difficulty gating. Ideas: advanced demolition enemy fires cartoon RPG-like projectile at presents (destroys platforms, not direct player damage); rare flying cookie-eater consumes visible cookies but never spawns or removes cookies in the essential final ascent. Evaluate fairness and theme equivalents before implementation.
+- [ ] Strengthen ice: very low traction/retained momentum, no stamina recharge on frozen platforms, charging does not halt sliding, clearer frost warning. Test avoidability and emergency jump viability.
 - [ ] Preserve student-discovered ninja hitchhiking: difficult landing on ninja allows upward ride for a random 20–40% of total map height measured as actual climb progress, then ninja deploys parachute and leaves. No automatic mounting assistance. Proposed one allowance per ninja to prevent resetting by remounting; visual warning optional. Proposed early release at cookie finale boundary to preserve finale challenge.
 - [ ] Review ninja and frost elf appearance, animation and attacks; see [enemy review](ENEMY-REVIEW.md).
 - [ ] Readable silhouettes, anticipation, impact/recovery, fair counterplay, theme variants, difficulty and multiplayer compatibility (proposed criteria).
