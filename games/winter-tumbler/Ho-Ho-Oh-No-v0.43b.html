@@ -1,0 +1,304 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Ho Ho ... Oh No v0.43b</title><style>
+*{box-sizing:border-box}body{margin:0;background:#101c35;color:#fff;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:650px;margin:auto;padding:10px}h1{margin:0;font-size:24px;letter-spacing:2px}canvas{display:block;width:100%;max-height:75dvh;object-fit:contain;background:#172849;border-radius:16px;touch-action:none}button{background:#29476b;color:white;border:1px solid #87b3cc;border-radius:15px;font:bold 18px system-ui;padding:12px 24px;touch-action:none;user-select:none}button:active{background:#bc4255}.controls{display:flex;justify-content:space-between;gap:8px;margin:8px 0}.controls div{display:flex;gap:5px}.controls button{padding:12px 10px;min-width:42px;font-size:15px}.controls{gap:5px}small{color:#acd0e6}
+#shop{background:#223a58;border-radius:16px;padding:12px;margin:8px 0}#shop[hidden]{display:none}#skins{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:10px 0}#skins button{padding:9px;font-size:14px}button:disabled{opacity:.45}#next{background:#287761}#levelmenu{padding:12px;background:#223a58;border-radius:16px;margin:10px 0}#levelmenu[hidden],#playarea[hidden]{display:none}.levelgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.levelgrid button{padding:10px 2px;font-size:15px;touch-action:manipulation}.tier{margin:15px 0 5px;text-align:left;color:#c9e4f8}#levels{padding:8px 16px;font-size:14px;touch-action:manipulation} </style><main><h1>HO HO ... OH NO <small style="font-size:13px;letter-spacing:0">v0.43b</small></h1><button id="levels">☰ Select level</button><section id="levelmenu" hidden><h2>Choose your climb</h2><playerSession.active id="menubank"></playerSession.active><small>All 50 stages available · Gold is banked only on reaching the sleigh.</small><playerSession.active id="endlessrecords"></playerSession.active><button id="endless">Endless Mode</button> <button id="endlesstest">Test Endless</button><div id="levelgrid"></div></section><div id="playarea"><canvas id="game" width="480" height="700" aria-label="Santa jumping between falling presents"></canvas><div class="controls"><div><button id="left" aria-label="Move left">◀</button><button id="right" aria-label="Move right">▶</button></div><div><button id="jump">JUMP ✦</button></div></div><section id="endlessfail" hidden><button id="retrychallenge">Retry Challenge</button> <button id="skipchallenge">Next Challenge</button></section><section id="shop" hidden><strong id="reward"></strong><div id="skins"></div><button id="next">Next climb ▶</button></section><small>← → / A D · Space / JUMP: tap to jump, hold + aim left/right, then release for high jump · R retry</small></div></main><script>
+'use strict';
+const c=document.querySelector('canvas'),g=c.getContext('2d'),W=480,H=700;
+let boxes,cookies,sparks,stage=1,cam,peak,goal,clock=0,state='intro',fallLimit,score=0,attemptScore=0,seed=1,shake=0,flash=0;
+const playerSession={active:null,input:{},buffer:0,fastFall:0,bumpCooldown:0};
+// Phase A: manager boundaries; legacy simulation remains single-player.
+const PlayerManager={
+ create(){return {id:'player-1',x:240,y:-36,vx:0,vy:2.5,air:0,stamina:100,reserve:0,recharge:0,ground:null,coyote:0,jiggle:0,face:1,dodge:0,knock:0,charge:0,charging:false,jumpPower:0,aim:0,launchAim:0,stunt:0,stuntLen:1,stuntType:0,land:0,trail:[],impacts:[]}},
+ get active(){return playerSession.active},
+ get players(){return playerSession.active?[playerSession.active]:[]},
+ get input(){return playerSession.input},
+ jump(){inputJump()},
+ release(cancel=false){releaseJump(cancel)}
+};
+let entitySerial=0;
+const WorldManager={
+ identify(kind,entity){entity.id=kind+':'+(++entitySerial);return entity},
+ get platforms(){return boxes},get cookies(){return cookies},get gold(){return gold},
+ get effects(){return sparks},get projectiles(){return frostShots},
+ reset(){entitySerial=0;boxes=[];cookies=[];gold=[];sparks=[];frostShots=[]},
+ step(){step()}
+};
+const DifficultyManager={
+ create(n,isEndless,profile,challenge){
+ const result=difficulty(n);
+ if(isEndless)Object.assign(result,profiles[profile],{height:14000+challenge%6001,tier:10,gold:10,enemies:2});
+ return result
+ }
+};
+const ThemeManager={current:Object.freeze({id:'christmas',platformColors:['#d63d57','#298f83','#e5a13b','#7953bc','#357bc1'],skyTop:'#10223f',skyBottom:'#4b7894'})};
+const AvatarManager={draw(){santa()},get loadout(){return heroLoadout}};
+const EnemyManager={spawn(){spawnElf()},get projectiles(){return frostShots}};
+const STREAM_FALL=2.9;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const between=(a,b)=>mix(a,b,rand()),colors=ThemeManager.current.platformColors;
+function box(x,y,w,h,speed){return {x,y,w,h,speed,hp:150,anchor:x,phase:between(0,6.28),angle:0,spin:between(.004,.010)*(1+(Math.ceil(stage/5)-1)*.33)*(rand()<.5?-1:1),drift:rand()<.65?between(-1.65,1.65):0,dx:0,half:w/2,depth:h/2,color:colors[Math.floor(rand()*colors.length)],ribbon:rand()<.5?'#ffe1a0':'#f7e7ef'}}
+// Match the rendered rounded box and lid, rotating both with the artwork.
+function giftPolys(b){
+ if(b.elf)return [[{x:b.x-23,y:b.y},{x:b.x+23,y:b.y},{x:b.x+23,y:b.y+18},{x:b.x-23,y:b.y+18}]];
+ const c=Math.cos(b.angle),sn=Math.sin(b.angle),cy=b.y+b.depth;
+ const roundedPoly=(x,y,w,h,r)=>{let v=[];for(const [cx,yy,start] of [[x+w-r,y+r,-Math.PI/2],[x+w-r,y+h-r,0],[x+r,y+h-r,Math.PI/2],[x+r,y+r,Math.PI]])for(let i=0;i<=3;i++){let a=start+i*Math.PI/6,xx=cx+r*Math.cos(a),zz=yy+r*Math.sin(a);v.push({x:b.x+xx*c-zz*sn,y:cy+xx*sn+zz*c})}return v};
+ return [roundedPoly(-b.w/2,-b.h/2,b.w,b.h,5),roundedPoly(-b.w/2-3,-b.h/2-4,b.w+6,10,3)];
+}
+function supportAt(polys,x,hw=7){
+ let best=Infinity;const l=x-hw,r=x+hw;
+ for(const poly of polys)for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length];if(a.x>=l&&a.x<=r)best=Math.min(best,a.y);for(const xx of [l,r])if(Math.min(a.x,b.x)<=xx&&xx<=Math.max(a.x,b.x)&&Math.abs(b.x-a.x)>1e-8)best=Math.min(best,a.y+(b.y-a.y)*(xx-a.x)/(b.x-a.x))}
+ return best;
+}
+function footContact(poly,x,y){
+ const foot=[{x:x-7,y:y+20},{x:x+7,y:y+20},{x:x+7,y:y+32},{x:x-7,y:y+32}];
+ let axes=[{x:1,y:0},{x:0,y:1}];for(let i=0;i<poly.length;i++){let a=poly[i],b=poly[(i+1)%poly.length],dx=b.x-a.x,dy=b.y-a.y,n=Math.hypot(dx,dy);if(n>1e-8)axes.push({x:-dy/n,y:dx/n})}
+ let best=null;
+ for(const ax of axes){let q=poly.map(v=>v.x*ax.x+v.y*ax.y),f=foot.map(v=>v.x*ax.x+v.y*ax.y),lo=Math.min(...q),hi=Math.max(...q),fl=Math.min(...f),fh=Math.max(...f);if(fh<=lo||hi<=fl)return null;let neg=fh-lo,pos=hi-fl,depth=Math.min(neg,pos),sign=neg<pos?-1:1;if(!best||depth<best.depth)best={depth,x:ax.x*sign,y:ax.y*sign}}
+ return best;
+}
+function climbDistance(n){if(n<=5)return Math.round(100+(n-1)*37.5);if(n<=40)return 250+(n-5)*40;return 1650+(n-40)*35;}
+let endless=false,challengeSeed=1,profileIndex=0,records={unlocked:false,wins:0,streak:0,best:0,meters:0};try{Object.assign(records,JSON.parse(localStorage.getItem("hoho-endless-v1")||"{}"))}catch{}function saveRecords(){try{localStorage.setItem("hoho-endless-v1",JSON.stringify(records))}catch{}}
+const profiles=[{name:"The Void",gap:1.20,combo:2,interval:1050,finalGap:2100,spacing:180},{name:"Cookie Desert",gap:1.04,combo:1,interval:1000,finalGap:2200,spacing:195},{name:"Ninja Invasion",gap:1,combo:3,interval:780,finalGap:2050,spacing:175},{name:"Final Ascent",gap:1.03,combo:3,interval:1100,finalGap:2800,spacing:190},{name:"Precision",gap:1.12,combo:2,interval:950,finalGap:2300,spacing:180}];
+function difficulty(n){
+ const tier=Math.ceil(n/5);
+ return {tier,gold:tier,enemies:tier===1?0:Math.min(4,1+Math.floor((tier-2)/2)),interval:Math.max(960,1800-(tier-2)*105),push:8+(tier-2)*.45,finalGap:n<=2?185:620+(n-3)*28,combo:tier===1?0:Math.min(3,1+Math.floor((tier-2)/3)),height:10*climbDistance(n)};
+}
+let config;
+function setup(retry=false){
+config=DifficultyManager.create(stage,endless,profileIndex,challengeSeed);playerSession.input={};document.getElementById('levelmenu').hidden=true;document.getElementById('playarea').hidden=false;document.getElementById('shop').hidden=true;
+
+if(endless)seed=challengeSeed;else if(!retry)seed=(Date.now()+stage*7719)>>>0;else seed=levelSeed;document.getElementById("endlessfail").hidden=true;
+levelSeed=seed;WorldManager.reset();fallAnim=0;playerSession.fastFall=0;elfClock=config.enemies?config.interval-480:0;stolen=0;playerSession.bumpCooldown=0;cam=-480;peak=0;fallLimit=550;goal=-config.height-36;attemptScore=0;gifts=0;missed=0;giftTotal=0;regular=0;rowIndex=0;playerSession.buffer=0;streamX=240;nextRow=-110;lastRouteY=0;
+playerSession.active=PlayerManager.create();
+boxes.push(WorldManager.identify('platform',box(240,0,116,52,2.9)));playerSession.active.ground=boxes[0];
+nextRow=-routeGap();while(goal+config.finalGap<=nextRow){spawnRow(nextRow);nextRow-=routeGap()}
+if(stage>=3){const start=goal+config.finalGap;const count=Math.max(3,Math.ceil((config.finalGap-100)/(endless?config.spacing:150))-1);for(let i=1;i<=count;i++){const t=i/(count+1);cookies.push(WorldManager.identify('cookie',{x:clamp(170+Math.sin(i*.85+stage)*(endless?85:Math.min(50,12+stage)),45,435),y:mix(start-65,goal-12,t),speed:2.9,taken:false,final:true}))}}
+for(let i=0;i<config.gold;i++){const y=-115-(config.height-230)*(i+.5)/config.gold;const anchor=boxes.reduce((a,b)=>Math.abs(b.y-y)<Math.abs(a.y-y)?b:a,boxes[0]);spawnGold(anchor.x,y,2.9)}
+state='briefing';}
+function spawnGold(x,y,speed){
+const side=x<240?1:-1;
+const gx=clamp(x+side*between(145,200),32,448);
+gold.push(WorldManager.identify('gold',{x:gx,y:y-between(65,100),speed:speed*.95,depth:9,collected:false}));giftTotal++;
+}
+function routeGap(){const next=rowIndex+1;if(!config.combo)return between(130,175);return (next%2===1?between(145+config.combo*55,170+config.combo*55):between(120,165))*(endless?config.gap:1)}
+function spawnRow(y){
+const prevX=streamX;
+const speed=2.9;
+const options=[];for(let i=0;i<40;i++){const x=between(65,415),dx=Math.abs(x-prevX);if(dx>=105&&dx<=270)options.push(x)}streamX=options.length?options[Math.floor(rand()*options.length)]:(prevX<240?prevX+150:prevX-150);
+const gap=++rowIndex;
+const narrow=gap%4===0;
+const gift=box(streamX,y,narrow?between(116,142):between(65,100),narrow?between(19,25):between(28,65),speed);
+if(narrow){gift.color='#8152b9';gift.spin*=1.25}
+boxes.push(WorldManager.identify('platform',gift));
+if(config.combo&&gap%2===1){const n=config.combo;for(let i=1;i<=n;i++){let t=i/(n+1);cookies.push(WorldManager.identify('cookie',{x:mix(prevX,streamX,t),y:mix(lastRouteY,y,t)-32,speed,taken:false}))}}
+
+lastRouteY=y;
+}
+
+let elfClock=0,stolen=0,frostShots=[];
+let regular=0,rowIndex=0,lastRouteY=0;
+let gifts=0,missed=0, giftTotal=0,gold=[],fallAnim=0;
+let wind=0, cookieMessage="NOM! +1 AIR JUMP";
+let levelSeed=1, streamX=240, nextRow=0, bestHeight=0;
+const outfits=[{name:'Santa',color:'#d93a50',cost:0},{name:'Elf',color:'#279b70',cost:1},{name:'Frost',color:'#4da9e5',cost:2},{name:'Royal',color:'#9256c9',cost:3},{name:'Golden',color:'#d99b32',cost:4}];
+const catalog={
+Hat:[{name:'Santa cap',cost:0,color:'#d93a50'},{name:'Elf cap',cost:1,color:'#279b70'},{name:'Ice crown',cost:2,color:'#80dcff'},{name:'Golden cap',cost:3,color:'#eab742'}],
+Shoes:[{name:'Black boots',cost:0,color:'#263148'},{name:'Candy boots',cost:1,color:'#db4c68'},{name:'Ice skates',cost:2,color:'#80dcff'},{name:'Gold boots',cost:3,color:'#eab742'}],
+'Left hand':[{name:'Empty',cost:0,icon:''},{name:'Candy cane',cost:1,icon:'🍭'},{name:'Bell',cost:2,icon:'🔔'},{name:'Teddy',cost:3,icon:'🧸'}],
+'Right hand':[{name:'Empty',cost:0,icon:''},{name:'Candy cane',cost:1,icon:'🍭'},{name:'Bell',cost:2,icon:'🔔'},{name:'Star',cost:3,icon:'⭐'}]};
+let accessories={},equipped={},shopTab='Outfit';
+for(const k of Object.keys(catalog)){accessories[k]=[0];equipped[k]=0}
+let wallet=0,owned=[0],skin=0;
+try{let saved=JSON.parse(localStorage.getItem('winter-tumbler-shop-v2')||'null');if(saved){wallet=Math.max(0,Number(saved.giftWallet)||0);owned=Array.isArray(saved.owned)?saved.owned.filter(i=>outfits[i]):[0];if(!owned.includes(0))owned.push(0);skin=owned.includes(saved.skin)?saved.skin:0;for(const k of Object.keys(catalog)){if(Array.isArray(saved.accessories?.[k]))accessories[k]=[0,...saved.accessories[k].filter(i=>catalog[k][i])];if(accessories[k].includes(saved.equipped?.[k]))equipped[k]=saved.equipped[k]}}}catch{}
+function saveShop(){try{localStorage.setItem('winter-tumbler-shop-v2',JSON.stringify({giftWallet:wallet,owned,skin,accessories,equipped}))}catch{}}
+function showShop(){const shop=document.getElementById('shop');shop.hidden=false;shop.scrollIntoView({block:'nearest'});document.getElementById('next').textContent=endless?'Next Challenge':stage===50?'Enter Endless Mode':'Next climb ▶';document.getElementById('reward').textContent='Sleigh reached! · '+gifts+' rescued · '+'Golden Gifts: '+wallet;const list=document.getElementById('skins');list.replaceChildren();
+for(const k of ['Outfit',...Object.keys(catalog)]){let tab=document.createElement('button');tab.textContent=k;tab.disabled=k===shopTab;tab.onclick=()=>{shopTab=k;showShop()};list.append(tab)}
+const items=shopTab==='Outfit'?outfits:catalog[shopTab], unlocked=shopTab==='Outfit'?owned:accessories[shopTab],selected=shopTab==='Outfit'?skin:equipped[shopTab];
+let divider=document.createElement('div');divider.style.flexBasis='100%';list.append(divider);
+items.forEach((o,i)=>{let b=document.createElement('button');b.textContent=(o.icon||'')+' '+o.name+' · '+(selected===i?'Equipped':unlocked.includes(i)?'Equip':o.cost+' gifts');b.style.borderColor=o.color||'#ffe1a0';b.disabled=!unlocked.includes(i)&&wallet<o.cost;b.onclick=()=>{if(!unlocked.includes(i)){if(wallet<o.cost)return;wallet-=o.cost;unlocked.push(i)}if(shopTab==='Outfit')skin=i;else equipped[shopTab]=i;saveShop();showShop()};list.append(b)})}
+function openLevels(){document.getElementById('endless').disabled=!records.unlocked;document.getElementById('endlessrecords').textContent='Endless wins: '+records.wins+' · Best streak: '+records.best+' · Climbed: '+records.meters+' m';playerSession.input={};state='menu';document.getElementById('playarea').hidden=true;document.getElementById('levelmenu').hidden=false;document.getElementById('menubank').textContent=wallet+' gold gifts banked';}
+function chooseLevel(n){endless=false;stage=n;setup()}function newChallenge(){endless=true;stage=50;challengeSeed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;profileIndex=(profileIndex+1+challengeSeed%(profiles.length-1))%profiles.length;setup()}document.getElementById('endless').onclick=newChallenge;document.getElementById('endlesstest').onclick=newChallenge;document.getElementById('retrychallenge').onclick=()=>setup(true);document.getElementById('skipchallenge').onclick=newChallenge;
+function nextClimb(){if(state!=='win')return;if(endless||stage===50){newChallenge();return}chooseLevel(stage+1)}
+document.getElementById('levels').onclick=openLevels;c.addEventListener('pointerdown',()=>{if(state==='briefing')inputJump()});
+const grid=document.getElementById('levelgrid');
+for(let t=1;t<=10;t++){const h=document.createElement('div');h.className='tier';h.textContent='Stages '+(t*5-4)+'–'+(t*5)+' · '+t+' gold '+(t===1?'gift':'gifts')+' · '+(t===1?'Jump training + final cookies':difficulty(t*5).combo+'-cookie chains');grid.append(h);const row=document.createElement('div');row.className='levelgrid';for(let n=t*5-4;n<=t*5;n++){const b=document.createElement('button');b.textContent=n;b.onclick=()=>chooseLevel(n);row.append(b)}grid.append(row)}
+
+document.getElementById('next').onclick=nextClimb;
+
+function burst(x,y,color,n=12){for(let i=0;i<n;i++)sparks.push({x,y,vx:between(-4,4),vy:between(-5,3),life:between(15,35),color})}
+function collectGift(b){if(!b||b.collected)return;b.collected=true;gifts++;burst(b.x,b.y+b.depth,"#ffe7a0",18)}
+function chargePower(frames){const t=clamp(frames/90,0,1);return (1-Math.exp(-4.4*t))/(1-Math.exp(-4.4))}
+function inputJump(){if(state==='briefing'){state='play';playerSession.input={};return}if(state==='intro'||state==='dead'||state==='win'){if(state==='win'){return}else setup();return}if(state==='play'){if(playerSession.active.ground){playerSession.active.charging=true;playerSession.active.charge=0;playerSession.active.aim=0}else playerSession.buffer=14}}
+function releaseJump(cancel=false){if(!playerSession.active.charging)return;playerSession.active.charging=false;if(!cancel&&state==='play'&&(playerSession.active.ground||playerSession.active.coyote)){playerSession.active.jumpPower=chargePower(playerSession.active.charge);playerSession.active.launchAim=playerSession.active.aim;playerSession.buffer=14}playerSession.active.charge=0}
+function spawnElf(){
+ const x=playerSession.active.x<240?465:15;
+ boxes.push(WorldManager.identify('enemy',{elf:true,x,y:playerSession.active.y-90,attackDir:x<playerSession.active.x?1:-1,attackWait:Math.round(between(180,300)),frost:stage>=11&&(boxes.filter(b=>b.elf&&!b.leaving).length%2===1||rand()<.5),w:46,h:18,half:23,depth:9,speed:4,angle:0,spin:0,drift:0,dx:0,age:0,leaving:false,defeated:false,phase:rand()*6.28}));
+}
+function releaseElf(b,defeated){if(!b?.elf||b.leaving)return;b.leaving=true;b.defeated=defeated;b.speed=defeated?12:2;b.drift=b.x<240?-3:3;if(playerSession.active.ground===b)playerSession.active.ground=null}
+function damageGift(b,amount){if(!b||b.elf||b.crumbling)return;b.hp=Math.max(0,b.hp-amount);if(b.hp<.00001){b.hp=0;b.crumbling=true;b.speed=10;b.spin*=3;burst(b.x,b.y,"#ffe7a0",16)}}
+function stunt(type){playerSession.active.stuntType=type;playerSession.active.stuntLen=type===2?30:type===1?36:24;playerSession.active.stunt=playerSession.active.stuntLen;playerSession.active.land=0}
+function heroLand(x,y){playerSession.active.stunt=0;playerSession.active.land=16;playerSession.active.impacts.push({x,y,life:20});shake=Math.max(shake,5)}
+function spendStamina(cost){if(playerSession.active.stamina+playerSession.active.reserve+1e-6<cost){cookieMessage="NOT ENOUGH STAMINA";flash=18;return false}const normal=Math.min(playerSession.active.stamina,cost);playerSession.active.stamina-=normal;playerSession.active.reserve=Math.max(0,playerSession.active.reserve-(cost-normal));return true}
+function jumpCost(power){return Math.round(10+30*Math.pow(power,1.585))}
+let victoryFrame=0,victoryStart={x:0,y:0};
+function beginVictory(){if(endless){records.wins++;records.streak++;records.best=Math.max(records.best,records.streak);records.meters+=Math.round(config.height/10);saveRecords()}else if(stage===50){records.unlocked=true;saveRecords()}missed+=gold.filter(a=>!a.collected).length;gold=[];wallet+=gifts;saveShop();state='victory';playerSession.input={};playerSession.buffer=0;victoryFrame=0;victoryStart={x:playerSession.active.x,y:playerSession.active.y};playerSession.active.ground=null;playerSession.active.charging=false;playerSession.active.charge=0;playerSession.active.stunt=0;playerSession.active.trail=[];playerSession.active.impacts=[];sparks=[];flash=0}
+function victoryStep(){
+ victoryFrame++;const t=clamp(victoryFrame/22,0,1),ease=t*t*(3-2*t);
+ playerSession.active.x=mix(victoryStart.x,170,ease);playerSession.active.y=mix(victoryStart.y,goal-75,ease)-Math.sin(Math.PI*t)*48;playerSession.active.vx=0;playerSession.active.vy=0;
+ cam=mix(cam,goal-430,.10);
+ if(victoryFrame===22){heroLand(170,goal-45);shake=12;burst(170,goal-45,'#ffe29b',40)}
+ if(playerSession.active.land)playerSession.active.land--;for(const a of playerSession.active.impacts)a.life--;playerSession.active.impacts=playerSession.active.impacts.filter(a=>a.life>0);
+ for(const a of sparks){a.x+=a.vx;a.y+=a.vy;a.vy+=.12;a.life--}sparks=sparks.filter(a=>a.life>0);shake*=.83;
+ if(victoryFrame>=105){state='win';showShop()}
+}
+function advanceWorldPlatforms(){
+for(const b of boxes){b.prevPolys=giftPolys(b);
+if(b.elf){b.age++;let ox=b.x;if(b.leaving){b.x+=b.drift;b.y+=b.speed}else{
+ if(b.age>=Math.min(900,660+config.tier*24)){releaseElf(b,false)}else{
+ const targetY=playerSession.active.y+8-b.depth;
+ if(b.frost){b.speed=clamp((targetY-75-b.y)*.06+playerSession.active.vy*.5,-12,14);if(--b.attackWait<=0){const targets=boxes.filter(a=>!a.elf&&!a.crumbling&&Math.abs(a.y-playerSession.active.y)<300);const target=targets.sort((a,z)=>Math.abs(a.y-playerSession.active.y+100)-Math.abs(z.y-playerSession.active.y+100))[0];if(target)frostShots.push(WorldManager.identify('projectile',{x:b.x,y:b.y,target,life:90}));b.attackWait=Math.round(between(240,360))}}else if(b.attackWait>0){b.attackWait--;b.speed=clamp((targetY-b.y)*.08+playerSession.active.vy*.5,-14,15);b.attackDir=b.x<playerSession.active.x?1:-1;}
+ else{b.x+=b.attackDir*(7+config.tier*.35);b.speed=clamp((targetY-b.y)*.11+playerSession.active.vy*.6,-16,16);if(b.x<15||465<b.x){b.x=clamp(b.x,15,465);b.attackDir*=-1;b.attackWait=Math.round(between(180,300))}}
+ b.y+=b.speed;
+ }}b.dx=b.x-ox;continue}
+
+if(b.frozen)b.frozen--;if(b.crumbling)b.speed=Math.min(25,b.speed+.45);b.old=b.y;b.oldDepth=b.depth;b.oldX=b.x;b.oldHalf=b.half;b.y+=b.speed;b.angle+=b.spin;let oldX=b.x;b.x+=b.drift+wind*.45+Math.sin(clock*.035+b.phase)*.35;if(b.x<b.anchor-22||b.anchor+22<b.x){b.drift=-b.drift;b.x=clamp(b.x,b.anchor-22,b.anchor+22)}b.dx=b.x-oldX;b.half=Math.abs(Math.cos(b.angle))*b.w/2+Math.abs(Math.sin(b.angle))*b.h/2;b.depth=Math.abs(Math.sin(b.angle))*b.w/2+Math.abs(Math.cos(b.angle))*b.h/2}
+for(const a of frostShots){a.life--;const dx=a.target.x-a.x,dy=a.target.y-a.y,d=Math.hypot(dx,dy);if(d<14){a.target.frozen=240;a.life=0;burst(a.x,a.y,'#9deaff',15)}else{a.x+=dx/d*9;a.y+=dy/d*9}}frostShots=frostShots.filter(a=>a.life>0&&boxes.includes(a.target));
+for(const a of cookies){a.y+=a.speed;if(!a.final)a.x=clamp(a.x+wind*.35,24,456);}
+}
+function preparePlayerMotion(){
+const dir=(playerSession.input.right?1:0)-(playerSession.input.left?1:0);
+if(dir)playerSession.active.face=dir;
+wind=Math.sin(clock*.009)*.85+Math.sin(clock*.027)*.35;
+if(playerSession.active.charging&&playerSession.active.ground){playerSession.active.aim=clamp(playerSession.active.aim+dir*.022,-.70,.70);playerSession.active.vx=playerSession.active.ground.frozen?playerSession.active.vx*.97:0}else playerSession.active.vx=mix(playerSession.active.vx,dir*6.5+(playerSession.active.ground?0:wind),playerSession.active.ground?.frozen?0.035:playerSession.active.knock?0.055:playerSession.active.dodge?0.09:0.27);
+if(playerSession.active.stunt)playerSession.active.stunt--;if(playerSession.active.land)playerSession.active.land--;for(const a of playerSession.active.impacts)a.life--;playerSession.active.impacts=playerSession.active.impacts.filter(a=>a.life>0);for(const a of playerSession.active.trail)a.life--;playerSession.active.trail=playerSession.active.trail.filter(a=>a.life>0);if(!playerSession.active.ground&&Math.abs(playerSession.active.vy)>8&&clock%2===0)playerSession.active.trail.push({x:playerSession.active.x,y:playerSession.active.y,life:12});if(playerSession.active.knock)playerSession.active.knock--;if(playerSession.active.dodge)playerSession.active.dodge--;if(playerSession.active.jiggle)playerSession.active.jiggle--;
+if(playerSession.active.ground){if(!playerSession.active.ground.elf&&++playerSession.active.recharge>=(playerSession.active.ground.frozen?9:3)){playerSession.active.stamina=Math.min(100,playerSession.active.stamina+10);playerSession.active.recharge=0}playerSession.active.coyote=5;if(playerSession.active.charging&&playerSession.input.jump)playerSession.active.charge=Math.min(90,playerSession.active.charge+1);
+const b=playerSession.active.ground;if(!b.elf&&!playerSession.buffer){damageGift(b,2/3);if(b.crumbling){playerSession.active.ground=null;playerSession.active.coyote=0;playerSession.active.charge=0;playerSession.active.charging=false;}}}
+else{playerSession.active.recharge=0;playerSession.active.coyote=Math.max(0,playerSession.active.coyote-1);playerSession.active.charge=0;playerSession.active.charging=false;}
+if(playerSession.buffer){playerSession.buffer--;if(playerSession.active.ground||playerSession.active.coyote){if(!spendStamina(jumpCost(playerSession.active.jumpPower))){playerSession.buffer=0;playerSession.active.jumpPower=0}else{const power=playerSession.active.jumpPower;playerSession.active.jumpPower=0;stunt(power>.15?1:0);playerSession.active.vy=-10.2-9.0*power+(playerSession.active.ground?.speed||0)*.25;if(power>.15){const angle=playerSession.active.launchAim;const launch=-playerSession.active.vy;playerSession.active.vx=Math.sin(angle)*launch;playerSession.active.vy=-Math.cos(angle)*launch;playerSession.active.dodge=24;burst(playerSession.active.x,playerSession.active.y+26,"#ffe7a0",18)}playerSession.active.charge=0;if(playerSession.active.ground){regular++;burst(playerSession.active.ground.x,playerSession.active.ground.y,"#c8f8ff",12);if(playerSession.active.ground.elf)releaseElf(playerSession.active.ground,true);else damageGift(playerSession.active.ground,8+92*power*power)}playerSession.active.ground=null;playerSession.active.coyote=0;playerSession.active.jiggle=10;playerSession.buffer=0;burst(playerSession.active.x,playerSession.active.y+20,'#d7f4ff',8)}}else if(spendStamina(50)){stunt(2);playerSession.active.vy=-13.2;playerSession.active.vx=dir?dir*8.5:playerSession.active.vx*.65;playerSession.active.dodge=24;playerSession.active.knock=0;playerSession.fastFall=0;playerSession.active.jiggle=12;playerSession.buffer=0;burst(playerSession.active.x,playerSession.active.y,'#9ef4ff',20);shake=4}else playerSession.buffer=0}
+if(!playerSession.input.jump&&playerSession.active.vy<-6&&playerSession.active.dodge===0)playerSession.active.vy+=.45;
+const footHalf=7,footTop=20,footBottom=32;
+const prev=playerSession.active.y+footBottom,prevX=playerSession.active.x,prevY=playerSession.active.y;
+
+return {footTop,footBottom,prev,prevX};
+}
+function step(){
+clock++;if(state==='victory'){victoryStep();return}if(state==='falling'){fallAnim++;playerSession.active.vy=Math.min(29,playerSession.active.vy+.7);playerSession.active.y+=playerSession.active.vy;cam=mix(cam,playerSession.active.y-350,.19);for(const b of boxes){b.y+=b.speed;b.angle+=b.spin;b.x=clamp(b.x+b.drift,48,432)}if(fallAnim>=52){gifts=0;state='dead';if(endless){records.streak=0;saveRecords();document.getElementById('endlessfail').hidden=false}}return}if(state!=='play')return;
+if(config.enemies){elfClock++;const active=boxes.filter(b=>b.elf&&!b.leaving).length;if(elfClock>=config.interval&&active===0){spawnElf();if(stage>=21&&rand()<(endless?(profileIndex===2?.95:.65):Math.min(.8,(stage-15)/45)))spawnElf();elfClock=0}}
+if(playerSession.bumpCooldown)playerSession.bumpCooldown--;
+const {footTop,footBottom,prev,prevX}=preparePlayerMotion();
+advanceWorldPlatforms();
+if(playerSession.active.ground){playerSession.active.vy=playerSession.active.ground.speed;playerSession.active.x+=playerSession.active.ground.dx}else{playerSession.active.vy=Math.min(24,playerSession.active.vy+.46);playerSession.active.y+=playerSession.active.vy}
+playerSession.active.x=clamp(playerSession.active.x+playerSession.active.vx,20,W-20);
+for(const b of boxes)b.polys=giftPolys(b);
+if(playerSession.active.ground){const surface=supportAt(playerSession.active.ground.polys,playerSession.active.x);if(Number.isFinite(surface))playerSession.active.y=surface-footBottom;else{playerSession.active.ground=null;playerSession.active.y+=playerSession.active.vy}}
+if(!playerSession.active.ground){let best=null,top=Infinity;for(const b of boxes){if(b.leaving||b.crumbling)continue;const surface=supportAt(b.polys,playerSession.active.x),old=supportAt(b.prevPolys||b.polys,prevX);if(Number.isFinite(surface)&&Number.isFinite(old)&&prev<=old+5&&surface<=playerSession.active.y+footBottom&&playerSession.active.vy>=b.speed&&surface<top){best=b;top=surface}}
+if(best){playerSession.active.ground=best;playerSession.active.y=top-footBottom;playerSession.active.vy=best.speed;playerSession.active.jiggle=8;heroLand(playerSession.active.x,top);burst(playerSession.active.x,top,'#fff',6)}}
+// Only a crossing from above may land; never resolve an overlap by lifting Santa through a gift.
+for(let pass=0;pass<2;pass++)for(const b of boxes){if(b.elf||b.crumbling||b===playerSession.active.ground||Math.abs(playerSession.active.x-b.x)>b.half+20||playerSession.active.y+32<b.y-15||b.y+2*b.depth+15<playerSession.active.y+20)continue;
+for(const poly of b.polys){const hit=footContact(poly,playerSession.active.x,playerSession.active.y);if(!hit)continue;
+const oldTop=supportAt(b.prevPolys||b.polys,prevX);
+const fromAbove=Number.isFinite(oldTop)&&prev<=oldTop+2&&playerSession.active.vy>=b.speed;
+if(fromAbove&&hit.y<-.55){const top=supportAt(b.polys,playerSession.active.x);if(Number.isFinite(top)){playerSession.active.ground=b;playerSession.active.y=top-footBottom;playerSession.active.vy=b.speed;heroLand(playerSession.active.x,top);break}}
+if(hit.y>.35||(!fromAbove&&hit.y<-.35&&playerSession.active.vy<b.speed)){
+const bottom=-supportAt(b.polys.map(poly=>poly.map(v=>({x:v.x,y:-v.y}))),playerSession.active.x);
+if(Number.isFinite(bottom))playerSession.active.y=Math.max(playerSession.active.y,bottom-footTop+.05);
+playerSession.active.vy=Math.max(playerSession.active.vy,b.speed);playerSession.active.dodge=0;
+}else{const sign=prevX<b.x?-1:1;playerSession.active.x+=sign*Math.min(14,hit.depth+.1);playerSession.active.vx=b.dx}
+}}
+playerSession.active.x=clamp(playerSession.active.x,20,W-20);
+for(const b of boxes){if(!b.elf||b.frost||b.attackWait>0||b.leaving||b===playerSession.active.ground||playerSession.bumpCooldown)continue;if(Math.abs(playerSession.active.x-b.x)<35&&Math.abs(playerSession.active.y+8-(b.y+9))<24){let sign=b.attackDir;playerSession.active.ground=null;playerSession.active.coyote=0;playerSession.active.x=clamp(playerSession.active.x+sign*25,20,460);playerSession.active.vx=sign*config.push;playerSession.active.knock=24;playerSession.active.vy=Math.max(playerSession.active.vy,3);playerSession.bumpCooldown=45;shake=7;burst(playerSession.active.x,playerSession.active.y,'#a8e5c4',7)}}
+for(const a of gold){if(a.collected)continue;a.y+=a.speed;a.x=clamp(a.x+wind*.4,24,456);if(Math.hypot(playerSession.active.x-a.x,playerSession.active.y-a.y)<27)collectGift(a);else if(boxes.some(b=>b.elf&&!b.leaving&&Math.hypot(b.x-a.x,b.y+9-a.y)<28)){a.collected=true;stolen++;missed++;burst(a.x,a.y,"#e8bb55",10)}}
+for(const a of cookies){if(!a.taken&&Math.hypot(playerSession.active.x-a.x,playerSession.active.y-a.y)<40){a.taken=true;const gain=Math.min(25,100-playerSession.active.reserve);cookieMessage=gain?"NOM! +"+gain+" RESERVE":"NOM! RESERVES FULL";playerSession.active.reserve+=gain;attemptScore++;flash=18;burst(a.x,a.y,'#ffd18b',18)}}
+fallLimit=playerSession.active.y+850;
+// Maintain one sparse, continuous stream with fixed difficulty.
+goal+=STREAM_FALL;nextRow+=STREAM_FALL;lastRouteY+=STREAM_FALL;
+while(playerSession.active.y-650<nextRow&&goal+config.finalGap<=nextRow){spawnRow(nextRow);nextRow-=routeGap()}
+peak=Math.min(peak,playerSession.active.y-goal-config.height);bestHeight=Math.max(bestHeight,Math.floor(-peak/10));
+for(const a of gold){if(!a.collected&&a.y>fallLimit){a.collected=true;missed++}}
+boxes=boxes.filter(b=>b===playerSession.active.ground||(b.y<fallLimit+200&&(!b.elf||(!b.leaving||b.x>-100&&b.x<580))));cookies=cookies.filter(a=>!a.taken&&a.y<fallLimit+160);
+playerSession.fastFall=!playerSession.active.ground&&playerSession.active.vy>=20?playerSession.fastFall+1:0;
+if(playerSession.fastFall>=18){missed+=gold.filter(a=>!a.collected).length;gold=[];playerSession.active.ground=null;playerSession.input={};state='falling';fallAnim=0;playerSession.active.vy=Math.max(10,playerSession.active.vy);return}
+if(playerSession.active.y+25<goal+12&&playerSession.active.y>goal-110&&Math.abs(playerSession.active.x-170)<75){beginVictory();}
+cam=mix(cam,playerSession.active.y-410,.11);
+for(const s of sparks){s.x+=s.vx;s.y+=s.vy;s.vy+=.15;s.life--}sparks=sparks.filter(s=>s.life>0);shake*=.82;flash=Math.max(0,flash-1)
+}
+function rounded(x,y,w,h,r,color){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function ellipse(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}
+function cookie(x,y){ellipse(x,y,12,12,'#d69a51');ellipse(x-2,y-2,10,10,'#f1c080');for(const [a,b] of [[-5,-4],[4,-5],[3,4],[-5,5]])ellipse(x+a,y+b,2,2,'#613729')}
+// Character rig: pose solver has no drawing or physics side effects.
+function solveHeroPose(){
+const winning=state==="victory"||state==="win",cheer=winning&&victoryFrame>=48,landing=winning&&victoryFrame>=22&&!cheer,falling=state==="falling",air=!playerSession.active.ground,t=1-playerSession.active.stunt/playerSession.active.stuntLen,flip=playerSession.active.stunt&&air&&playerSession.active.stuntType!==0,land=playerSession.active.land/16,charge=playerSession.active.charging?chargePower(playerSession.active.charge):0;
+const crouch=landing?Math.max(.25,1-(victoryFrame-22)/26):playerSession.active.ground?Math.max(land,charge*.85):0, tuck=flip?Math.sin(Math.PI*t):0;
+const direction=playerSession.active.face||1, angle=winning?(victoryFrame<22?2*Math.PI*victoryFrame/22:0):falling?Math.PI/2+Math.sin(clock*.17)*.18:flip?direction*2*Math.PI*(t*t*(3-2*t)):air?clamp(playerSession.active.vx*.055,-.6,.6):0;
+const pose=cheer?[[-24,9],[27,-48],[-17,30],[17,30]]:landing?[[-31,31],[29,-13],[-25,31],[23,29]]:falling?[[ -30,-19], [30,-19],[-29,23],[29,23]]:playerSession.active.ground?[[-27-8*crouch,9+10*crouch],[27,5-19*land],[-16-9*crouch,30],[17+9*crouch,30]]:flip?[[-19+8*tuck,-12],[20-8*tuck,-10],[-13,24-17*tuck],[18,24-14*tuck]]:playerSession.active.vy<0?[[-32,8],[31,-28],[-19,31],[18,13]]:[[-34,-17],[34,-13],[-26,25],[24,30]];
+const joints={neck:[0,-15],torso:[0,5],arms:[],legs:[]};
+for(let i=0;i<2;i++){const d=i?1:-1;joints.arms.push({side:d,root:[d*12,-2],joint:[d*22,3-8*tuck],tip:pose[i]});joints.legs.push({side:d,root:[d*8,14],joint:[d*(15+6*crouch),20-10*tuck],tip:pose[i+2]})}
+return {x:playerSession.active.x+(charge>.75?Math.sin(clock*2.8)*(charge-.75)*5:0),y:playerSession.active.y+12*crouch,angle,sx:1+.12*crouch,sy:1-.17*crouch,pose,joints,direction,cheer,swing:Math.sin(clock*.23)*5-direction*Math.min(10,Math.abs(playerSession.active.vx))};
+}
+function limb(ax,ay,bx,by,cx,cy,color,width){g.strokeStyle="#172438";g.lineWidth=width+3;g.lineCap="round";g.lineJoin="round";g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.stroke();g.strokeStyle=color;g.lineWidth=width;g.stroke()}
+// Each slot accepts the same joint contract regardless of its artwork.
+const heroParts={santa:{
+leg(j,style){const [x,y]=j.tip;limb(...j.root,...j.joint,x,y,style.suit,10);g.save();g.translate(x,y);g.rotate(j.side*.25);ellipse(0,0,10,6,style.boot);g.restore()},
+arm(j,style,rig){const [x,y]=j.tip;limb(...j.root,...j.joint,x,y,style.suit,10);ellipse(x,y,6,6,"#fff9ec");if(rig.cheer&&j.side===1){g.strokeStyle="#fff9ec";g.lineWidth=4;g.beginPath();g.moveTo(x-4,y-2);g.lineTo(x-5,y-13);g.moveTo(x+4,y-2);g.lineTo(x+5,y-12);g.stroke()}},
+torso(style){const {suit}=style;ellipse(0,5,19,21,"#172438");ellipse(0,5,17,20,suit);ellipse(-5,1,7,11,"#ffffff19");rounded(-17,10,34,7,3,"#263148");rounded(-5,9,10,9,2,"#f6cc6e");},
+head(style,rig){const {direction}=rig;ellipse(0,-15,15,15,"#ffd3b0");ellipse(0,-7,15,12,"#fff9ec");ellipse(direction*4,-15,4,3,"#f0a087");ellipse(-5,-18,2,2,"#263148");ellipse(5,-18,2,2,"#263148");ellipse(0,-8,3,2,"#a44a45");},
+hat(style,rig){let swing=rig.swing;g.fillStyle=style.hat;g.beginPath();g.moveTo(-16,-25);g.quadraticCurveTo(-12,-49,17+swing,-32);g.lineTo(13,-22);g.fill();rounded(-17,-28,34,8,4,"#fff9ed");ellipse(18+swing,-33,6,6,"#fff9ed");if(style.hatIndex===2){g.fillStyle="#b9efff";g.beginPath();g.moveTo(-15,-26);g.lineTo(-16,-42);g.lineTo(-6,-34);g.lineTo(0,-46);g.lineTo(7,-34);g.lineTo(16,-42);g.lineTo(15,-26);g.fill()}},
+accessories(style,rig){const {pose,cheer}=rig;g.font="19px system-ui";g.textAlign="center";for(let i=0;i<2;i++){const k=i?"Right hand":"Left hand";if(!(cheer&&i===1))g.fillText(style.handIcons[i],pose[i][0],pose[i][1]+5)}}
+}};
+const heroLoadout={head:"santa",torso:"santa",leftArm:"santa",rightArm:"santa",leftLeg:"santa",rightLeg:"santa",hat:"santa",accessories:"santa"};
+function renderHero(rig,style,loadout=heroLoadout){
+g.save();g.translate(rig.x,rig.y);g.rotate(rig.angle);g.scale(rig.sx,rig.sy);
+for(let i=0;i<2;i++)heroParts[loadout[i?"rightLeg":"leftLeg"]].leg(rig.joints.legs[i],style,rig);
+for(let i=0;i<2;i++)heroParts[loadout[i?"rightArm":"leftArm"]].arm(rig.joints.arms[i],style,rig);
+heroParts[loadout.torso].torso(style,rig);heroParts[loadout.head].head(style,rig);heroParts[loadout.hat].hat(style,rig);heroParts[loadout.accessories].accessories(style,rig);g.restore();
+}
+function santa(){renderHero(solveHeroPose(),{suit:outfits[skin].color,boot:catalog.Shoes[equipped.Shoes].color,hat:catalog.Hat[equipped.Hat].color,hatIndex:equipped.Hat,handIcons:["Left hand","Right hand"].map(k=>catalog[k][equipped[k]].icon)})}
+function heroEffects(){
+for(const a of playerSession.active.trail){g.save();g.globalAlpha=a.life/12*.32;ellipse(a.x,a.y,13,19,"#a9e9ff");g.restore()}
+for(const a of playerSession.active.impacts){let t=1-a.life/20;g.save();g.globalAlpha=1-t;g.strokeStyle="#fff2c5";g.lineWidth=3*(1-t)+1;g.beginPath();g.ellipse(a.x,a.y,8+65*t,4+15*t,0,0,Math.PI*2);g.stroke();for(let i=0;i<7;i++){let dx=(i-3)*17*t;g.beginPath();g.moveTo(a.x+dx,a.y-10*t);g.lineTo(a.x+dx*1.4,a.y-30*t);g.stroke()}g.restore()}
+}
+function remainingMeters(){return Math.max(0,Math.ceil((playerSession.active.y-goal-1e-7)/10))}
+function climbProgress(){return clamp(1-(playerSession.active.y-goal)/config.height,0,1)}
+function draw(){
+let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,ThemeManager.current.skyTop);sky.addColorStop(1,ThemeManager.current.skyBottom);g.fillStyle=sky;g.fillRect(0,0,W,H);
+// Layered storm clouds and slanted rain, independent of physics.
+for(let i=0;i<9;i++){let x=((i*173+clock*(.35+wind*.12))%700+700)%700-110,y=((i*137-cam*.32)%900+900)%900-100;ellipse(x,y,100,27,'#8095ad26');ellipse(x-38,y+8,64,26,'#a6b8cc20');ellipse(x+45,y-12,62,25,'#a6b8cc20')}
+for(let i=0;i<72;i++){let x=(i*137)%W,y=((i*79-cam*.25+clock*.9)%H+H)%H;g.fillStyle='#d9f3ff88';g.fillRect(x,y,2,2+Math.max(0,playerSession.active?.vy||0)*.4)}
+for(let side of [0,1]){g.fillStyle='#294861';g.beginPath();g.moveTo(side?W:0,0);for(let y=-20;y<H+30;y+=25){let f=28+Math.sin((y+cam*.65)*.018)*13+Math.cos((y+cam*.65)*.047)*7;g.lineTo(side?W-f:f,y)}g.lineTo(side?W:0,H);g.fill()}
+g.save();g.translate(Math.sin(clock*2)*shake,-cam);
+for(const b of boxes){if(b.y<cam-100||cam+H+100<b.y)continue;g.save();g.translate(b.x,b.y+b.depth);if(b.elf){g.rotate(b.defeated?clock*.13:Math.sin(clock*.1+b.phase)*.08);if(b.leaving&&!b.defeated){g.fillStyle='#e9d7b0';g.beginPath();g.arc(0,-39,28,Math.PI,2*Math.PI);g.fill();g.strokeStyle='#eee';g.lineWidth=1;g.beginPath();g.moveTo(-25,-39);g.lineTo(0,0);g.lineTo(25,-39);g.stroke()}
+g.scale(b.attackDir||1,1);
+if(!b.leaving&&!b.frost&&b.attackWait===0){g.strokeStyle='#b8e4ff99';g.lineWidth=2;for(let k=0;k<3;k++){g.beginPath();g.moveTo(-60-k*4,-10+k*10);g.lineTo(-33,-10+k*10);g.stroke()}}
+g.strokeStyle='#18242a';g.lineWidth=10;g.lineCap='round';g.beginPath();g.moveTo(-12,2);g.lineTo(-25,-12);g.lineTo(-35,-5);g.moveTo(-12,4);g.lineTo(-25,15);g.lineTo(-35,10);g.stroke();
+rounded(-23,-10,40,20,9,'#18242a');rounded(-13,-12,21,20,5,b.frost?'#368dcc':'#31554d');rounded(-8,-10,8,16,3,'#a1b5b0');
+g.strokeStyle='#18242a';g.lineWidth=8;g.beginPath();g.moveTo(8,0);g.lineTo(16,-15);g.lineTo(29,-13);g.moveTo(8,3);g.lineTo(16,15);g.lineTo(29,13);g.stroke();
+ellipse(23,0,14,12,b.frost?'#75cfff':'#17242b');if(!b.leaving&&b.attackWait>0&&b.attackWait<=45){g.fillStyle=b.frost?'#a6efff':'#ffcf70';g.font='bold 22px system-ui';g.fillText('!',0,-25)};g.fillStyle='#91d5a6';g.beginPath();g.moveTo(15,-7);g.lineTo(9,-19);g.lineTo(24,-8);g.fill();g.beginPath();g.moveTo(15,7);g.lineTo(9,19);g.lineTo(24,8);g.fill();rounded(18,-6,16,9,3,'#a6dfae');ellipse(25,-2,2,2,'#18242a');ellipse(31,-2,2,2,'#18242a');g.strokeStyle='#d84459';g.lineWidth=4;g.beginPath();g.moveTo(12,7);g.lineTo(-9,12+Math.sin(clock*.2)*5);g.stroke();g.restore();continue}g.rotate(b.angle);g.translate(0,-b.h/2);if(b.hp<=45&&!b.crumbling&&Math.floor(clock/10)%2===0){g.shadowColor="#fff";g.shadowBlur=20;g.globalAlpha=.6}rounded(-b.w/2,0,b.w,b.h,5,b.frozen?'#76c9ed':b.color);rounded(-b.w/2-3,-4,b.w+6,10,3,b.color);g.fillStyle=b.ribbon;g.fillRect(-5,-4,10,b.h+4);g.fillRect(-b.w/2,b.h*.38,b.w,6);ellipse(-7,-5,8,4,b.ribbon);ellipse(7,-5,8,4,b.ribbon);g.restore();if(!b.crumbling){const w=Math.min(68,b.w),x=b.x-w/2,y=b.y+b.depth*2+9;rounded(x-1,y-1,w+2,7,3,"#111d32");if(b.hp>0)rounded(x,y,w*b.hp/150,5,2,b.hp>82.5?"#69dfa1":b.hp>37.5?"#ffd16a":"#ff646f")}}
+for(const a of frostShots){ellipse(a.x,a.y,8,8,'#d9f7ff');ellipse(a.x-2,a.y-2,4,4,'#fff')}for(const a of cookies)cookie(a.x,a.y);
+for(const a of gold){if(a.collected)continue;g.save();g.translate(a.x,a.y);g.rotate(Math.sin(clock*.07+a.x)*.3);g.shadowColor='#ffd45d';g.shadowBlur=22;rounded(-12,-11,24,22,4,'#eaa536');rounded(-14,-12,28,6,2,'#ffe08a');g.shadowBlur=0;g.fillStyle='#fff5b5';g.fillRect(-3,-12,6,23);g.fillRect(-12,-1,24,4);ellipse(-5,-13,6,3,'#fff5b5');ellipse(5,-13,6,3,'#fff5b5');g.restore()}
+// Finish: the actual sleigh, with two harnessed reindeer.
+g.save();g.translate(170,goal);g.fillStyle='#ffe7a0';g.font='bold 16px system-ui';g.textAlign='center';if(state!=='victory'&&state!=='win')g.fillText('LAND HERE • SLEIGH',0,-78);
+rounded(-72,-45,144,45,15,'#be354a');rounded(-75,-7,150,8,4,'#efb94e');g.strokeStyle='#f5cb75';g.lineWidth=5;g.beginPath();g.moveTo(-80,12);g.lineTo(68,12);g.quadraticCurveTo(91,10,93,-8);g.stroke();ellipse(-39,-46,28,13,'#d5a469');
+g.strokeStyle='#cda05f';g.lineWidth=2;g.beginPath();g.moveTo(65,-30);g.lineTo(135,-35);g.lineTo(220,-35);g.stroke();
+for(const dx of [120,205]){g.save();g.translate(dx,-30);ellipse(0,0,22,12,'#b77b4c');ellipse(21,-13,12,10,'#ce9563');ellipse(30,-10,6,5,dx===205?'#e94b56':'#704b3a');g.strokeStyle='#80583d';g.lineWidth=3;for(const x of [-12,10]){g.beginPath();g.moveTo(x,6);g.lineTo(x-8,20);g.stroke()}for(const x of [15,23]){g.beginPath();g.moveTo(x,-20);g.lineTo(x-3,-35);g.lineTo(x-9,-40);g.moveTo(x-3,-30);g.lineTo(x+5,-37);g.stroke()}g.restore()}g.restore();
+
+for(const s of sparks){g.globalAlpha=Math.min(1,s.life/10);ellipse(s.x,s.y,3,3,s.color)}g.globalAlpha=1;heroEffects();AvatarManager.draw();if(playerSession.active.charging&&playerSession.active.ground){g.save();g.translate(playerSession.active.x,playerSession.active.y-12);g.rotate(playerSession.active.aim);const len=44+38*chargePower(playerSession.active.charge);g.strokeStyle="#fff4b0";g.fillStyle="#ffe087";g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(0,-28);g.lineTo(0,-len);g.stroke();g.beginPath();g.moveTo(0,-len-10);g.lineTo(-9,-len+5);g.lineTo(9,-len+5);g.closePath();g.fill();g.restore()}g.restore();
+g.strokeStyle='#c5ddf34a';g.lineWidth=1;g.beginPath();for(let i=0;i<65;i++){let x=((i*97+clock*(2+wind*2))%W+W)%W,y=((i*113+clock*12-cam*.27)%H+H)%H;g.moveTo(x,y);g.lineTo(x+wind*12+4,y+15)}g.stroke();
+rounded(12,12,456,64,13,'#10203cdd');g.textAlign='left';g.fillStyle='#fff';g.font='bold 15px system-ui';g.fillText((endless?'ENDLESS':'LV '+stage)+' · '+remainingMeters()+' m TO GO',26,35);g.font='bold 11px system-ui';g.fillText('STAMINA '+Math.floor(playerSession.active.stamina)+' + '+Math.floor(playerSession.active.reserve),26,53);rounded(26,57,190,7,3,'#30465f');rounded(26,57,95*playerSession.active.stamina/100,7,3,'#58dca0');rounded(121,57,95*playerSession.active.reserve/100,7,3,'#ffd16a');g.font='bold 15px system-ui';g.textAlign='right';g.fillStyle='#ffd18b';g.fillText('GIFTS '+gifts+'/'+giftTotal+' · STOLEN '+stolen,454,35);g.fillStyle='#c7e4ff';g.fillText('Golden Gifts: '+wallet,454,58);
+rounded(26,72,428,7,3,'#30465f');rounded(26,72,428*climbProgress(),7,3,'#76d9ff');
+if(state==='play'&&playerSession.fastFall>0){g.fillStyle="#ff9c94";g.textAlign="center";g.font="bold 17px system-ui";g.fillText("PULL UP!",240,100)}
+if(playerSession.active.charge){rounded(156,84,168,23,9,'#10203cdd');rounded(160,88,160*chargePower(playerSession.active.charge),15,6,'#ffd16a');g.textAlign='center';g.fillStyle='#fff';g.font='bold 12px system-ui';g.fillText(playerSession.active.charge===90?'HIGH JUMP READY':Math.round(chargePower(playerSession.active.charge)*100)+'% POWER',240,100)}
+if(flash){g.textAlign='center';g.fillStyle='#ffe1a0';g.font='bold 22px system-ui';g.fillText(cookieMessage,240,120)}
+if(state==='briefing'){
+g.fillStyle='#101b32db';g.fillRect(0,0,W,H);rounded(36,190,408,320,20,'#213957');g.textAlign='center';g.fillStyle='#d5eaff';g.font='bold 20px system-ui';g.fillText(endless?'ENDLESS · '+config.name:'MISSION '+stage+' / 50',240,234);
+g.fillStyle='#ffdb83';g.font='bold 58px system-ui';g.fillText(String(config.gold),240,306);g.font='bold 23px system-ui';g.fillText(config.gold===1?'GOLDEN PRESENT':'GOLDEN PRESENTS',240,344);
+g.fillStyle='#fff';g.font='16px system-ui';g.fillText('Climb back to the sleigh!',240,372);g.fillStyle='#ffdb83';g.font='bold 25px system-ui';g.fillText(config.height/10+' METERS TO GO!',240,407);g.fillStyle='#fff';g.font='15px system-ui';g.fillText(stage<=2?'Practice jumps • No cookies needed':config.enemies?'Save cookies for the finish • Ninja elves!':'Save cookies for the final air dodges!',240,432);rounded(100,450,280,44,12,'#287761');g.font='bold 18px system-ui';g.fillText('PRESS JUMP TO START',240,478);
+}else if(state==='victory'||state==='win'){
+ if(victoryFrame>=22){const a=clamp((victoryFrame-22)/18,0,1);g.save();g.globalAlpha=a;g.textAlign='center';rounded(24,112,432,110,17,'#10203cee');g.fillStyle='#ffe39a';g.font='bold 30px system-ui';g.fillText(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!',240,155);g.fillStyle='#fff';g.font='18px system-ui';g.fillText((endless?'Challenge complete':'Level '+stage+' complete')+' • '+gifts+' gold banked',240,186);g.restore()}
+}else if(state!=='play'&&state!=='falling'){g.fillStyle='#101b32c9';g.fillRect(0,0,W,H);g.textAlign='center';g.fillStyle='#fff';g.font='bold 36px system-ui';g.fillText(state==='intro'?'HO HO ... OH NO':state==='dead'?'HO HO... OH NO!':state==='win'?(missed===0?'PERFECT RESCUE!':'SLEIGH REACHED!'):'PAUSED',240,280);g.font='18px system-ui';g.fillText(state==='intro'?'Santa’s gift bag fell off the sleigh!':state==='dead'?endless?'Retry or choose a new challenge':'Unbanked gold lost • Jump to retry':state==='win'?'Rescued '+gifts+' gifts · Lost '+missed+'':'Press pause to resume',240,328);if(state==='intro'){g.fillText('Chain cookies upward. Land on gifts to rest.',240,365);g.fillText('Press jump to start',240,405)}}
+}
+let map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump'};
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.code)&&state!=='menu')e.preventDefault();if(map[e.code]){e.preventDefault();playerSession.input[map[e.code]]=true;if(map[e.code]==='jump'&&!e.repeat)inputJump()}if(e.code==='KeyR'&&['play','dead','pause'].includes(state))setup();if(e.code==='Escape')toggle()});addEventListener('keyup',e=>{if(map[e.code])playerSession.input[map[e.code]]=false;if(e.code==='Space')releaseJump()});addEventListener('blur',()=>{releaseJump(true);playerSession.input={}});
+for(let k of ['left','right','jump']){let b=document.getElementById(k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);playerSession.input[k]=true;if(k==='jump')inputJump()});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{playerSession.input[k]=false;if(k==='jump')releaseJump(ev!=='pointerup')})}
+function toggle(){if(state==='play')state='pause';else if(state==='pause')state='play'}setup();openLevels();let last=performance.now(),acc=0;function frame(t){acc+=Math.min(t-last,50);last=t;while(acc>=16.6667){WorldManager.step();acc-=16.6667}draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></html>
+
