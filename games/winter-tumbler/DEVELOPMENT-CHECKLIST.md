@@ -31,6 +31,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] v0.43f: replace global vertical squash with full-size parts stacked behind upright head; torso behind head, limbs bent outward/upward, slight banking with counter-rotated head. Syntax and source verification passed; visual approval pending.
 
+- [x] Captain approved v0.43f freefall visually.
+
 ## 4. Avatar collection and shop
 - [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
 - [ ] 11 named colors: red, orange, yellow, green, blue, violet, teal, white, black, silver, gold (nine standard + two metallic).
@@ -41,6 +43,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Preview combinations, show locked items and progression, collection tracker; test shop with 100 gifts or unlimited test currency (unlimited proposed).
 - [ ] Pricing provisional: standard 5, silver 25, gold 50 gifts per part; adjust against earning rates. Favorite avatar presets proposed.
 - [ ] Preserve existing earned currency and purchases when migrating; bank gifts only on reaching destination per baseline.
+
+- [x] Outfit Studio v0.1 published: 25 concept characters, six individually selectable slots, 11 finishes, pose preview and isolated per-slot metallic unlock demo. Source syntax and upload verified; artwork and browser interaction approval pending. Mr. G is a placeholder pending photo; game integration and migration pending.
 
 ## 5. Difficulty manager and campaign
 - [ ] Platform shape mix is a difficulty variable: square boxes easier, medium boxes intermediate, wide thin boxes harder, especially with faster rotation. Control shape ratios and spin speed independently; shorter intense climbs favor harder shapes, longer endurance climbs favor easier shapes. Proposed square/medium/wide ratios: easy 75/20/5, medium 45/40/15, hard 25/40/35, extreme 10/30/60; validate by playtesting.
