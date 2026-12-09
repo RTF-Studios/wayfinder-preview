@@ -1,0 +1,66 @@
+# Ho Ho ... Oh No — Master development checklist
+Updated 2026-12-09. Captain = Roy. Fun gameplay is the highest priority.
+This checklist consolidates known decisions and pending work; unchecked items are not authorization to implement. Proposed details remain subject to Captain approval. Update status after each build and distinguish source verification from playtesting.
+
+## 1. Baseline and release discipline
+- [x] Preserve immutable [v0.40 gameplay checkpoint](GAMEPLAY-CHECKPOINT.md).
+- [x] v0.41 Endless implemented: seeded retries, next challenge, five profiles, level 50 unlock/test bypass, records.
+- [x] v0.42 initial modular rendering architecture.
+- [x] v0.42c standalone pose lab published; source verified, visual approval pending.
+- [ ] Compare every major gameplay change against v0.40; preserve approved physics and fun.
+- [ ] Maintain versioned playable GitHub Pages checkpoints; test desktop/mobile and disclose untested behavior.
+
+## 2. Engine architecture (recommended next)
+- [ ] Separate independent player state, input, physics, world state, collision/resource resolution, difficulty, theme, avatar, enemies and future multiplayer managers.
+- [ ] Stable entity IDs, seeded world generation, per-player animation/equipment, shared-world resource ownership.
+- [ ] Refactor without changing gameplay; verify parity before adding mechanics.
+
+## 3. Character rig and animation
+- [ ] Captain visual approval of v0.42c: fixed-length bones, articulated ankles, charge crouch with planted feet, correct jump foot orientation, skydive legs close and both arms trailing upward with asynchronous follow-through, both hands rock-and-roll gesture for all character types, landing force drives entire body down toward planted feet followed by rebound/recovery.
+- [ ] Verify smooth transitions, foot planting, mixed parts and all seven poses (stand, charge, jump, fall, skydive, landing, celebrate).
+- [ ] Integrate approved rig into main game without changing physics.
+
+## 4. Avatar collection and shop
+- [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
+- [ ] 11 named colors: red, orange, yellow, green, blue, violet, teal, white, black, silver, gold (nine standard + two metallic).
+- [ ] Six independent slots: head, torso, left/right arms, left/right legs; 275 outfits, 1,650 items, 150 independent metallic progression paths.
+- [ ] Distinct character silhouettes and materials; mix any character/color per slot; no gameplay advantage.
+- [ ] Per character AND per part: own all nine standard colors to unlock silver purchase; own silver to unlock gold purchase. No full-outfit prerequisite.
+- [ ] Silver/gold metallic highlights, shadows and animated glimmer; premium cost.
+- [ ] Preview combinations, show locked items and progression, collection tracker; test shop with 100 gifts or unlimited test currency (unlimited proposed).
+- [ ] Pricing provisional: standard 5, silver 25, gold 50 gifts per part; adjust against earning rates. Favorite avatar presets proposed.
+- [ ] Preserve existing earned currency and purchases when migrating; bank gifts only on reaching destination per baseline.
+
+## 5. Difficulty manager and campaign
+- [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; easy finale only levels 1–5; medium+ thereafter; Endless hard/extreme.
+- [ ] Increase finale cookie spacing progressively, with level 50 near maximum reachable air-jump distance but some margin; measure actual reach including falling world and gravity. Proposed 90–95% at highest tier, not yet measured.
+- [ ] Level 50 and Endless vary total distance between 1,000 and 2,000m; shorter climbs dense with challenges and scarce cookies/boxes, longer climbs simpler and more generous. Balance total challenge rather than always forcing 2,000m.
+- [ ] Balance distance, platform density/durability, resources, enemy frequency, precision and finale. Display distance before attempt (proposed).
+- [ ] Preserve campaign 1–50 and seeded Endless retries; no accidental impossible layouts from generation bugs.
+
+## 6. Enemy studio
+- [ ] Review ninja and frost elf appearance, animation and attacks; see [enemy review](ENEMY-REVIEW.md).
+- [ ] Readable silhouettes, anticipation, impact/recovery, fair counterplay, theme variants, difficulty and multiplayer compatibility (proposed criteria).
+- [ ] Test enemy changes separately before integration.
+
+## 7. Multiplayer
+- [ ] See [multiplayer direction](MULTIPLAYER-DIRECTION.md). Maximum four players, each on separate starting package.
+- [ ] Shared world, bumping/pushing, resource competition and stealing, destructible shared platforms.
+- [ ] Permanent elimination on death, spectators watch surviving players; last survivor must reach destination, everyone can die/no winner.
+- [ ] Independent cosmetic avatars; equal starts; collision strength and rewards require playtesting.
+- [ ] Recommended local sandbox with CPU opponents before online networking; authoritative server, rooms and synchronization later. GitHub Pages alone is insufficient for server.
+- [ ] Spectator switching, survivor counter, cheering, podium and rewards are proposed, not approved requirements.
+
+## 8. Themes, cinematic and content
+- [ ] Theme manager separates presentation from difficulty and universal mechanics; Christmas first, cargo crates/cargo plane alternative requested.
+- [ ] Theme-specific platforms, energy items, destination, enemy art, background, atmosphere, audio; proposed additional themes space, pirate, heaven, cyberpunk, prehistoric, office.
+- [ ] Opening cinematic: Santa falls from sleigh among presents, stabilizes skydive, rotates upright, superhero landing on starting present; proposed ~2.5s, skip retries, no gameplay resource/timer impact.
+- [ ] Black mystery present: proposed 80% ninja push / 20% double or triple gold, random HP opening threshold, choice to stay or escape.
+- [ ] Visual/audio polish; preserve fun and performance.
+
+## 9. Release and ancillary work
+- [ ] Android/mobile testing; potential Play Store packaging (Capacitor proposed), offline single-player, no ads/IAP/accounts initially proposed.
+- [ ] CS Wayfinder 2110201 v0.40 download added on GitHub; browser download and Drive copy still unverified/pending (separate teaching task).
+
+## Working order
+Recommended: architecture parity → rig approval → avatar art/shop → difficulty → enemies → local multiplayer → themes/cinematic/polish → online/release. Captain may reprioritize. Preserve older builds. No gameplay implementation is authorized by this checklist alone.
