@@ -74,6 +74,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] v0.45a full-curve calibration after Captain feedback at 1/10/25/50: sparse randomized clusters/open gaps, randomized reduced routine cookies, longer and wider finale; bounded long gaps and horizontal reach. 220 generated layouts tested; campaign retries deterministic. Average platform counts (30 seeds) 6.03→4.27, 21.3→15.07, 45.73→36.2, 62.8→50.23 at levels 1/10/25/50; routine cookie counts 0→0, 10.3→7.53, 45.2→16.9, 86.33→15.33. Max two-cookie center gap 336.9px (theoretical reach + pickup margins 353.7px); player playtest required. Enemy behavior, spin formulas and movement physics unchanged.
 
+- [x] v0.45b raises level 1 to 250m and interpolates through 400/550/1125/1650m at 5/10/25/40; preserves 1,000–2,000m Level 50 and Endless. Air dodge lift 13.2→11.8 (−10.6%), horizontal unchanged. Finale spacing recalculated against 227.54px relative rise; 350 seeded layouts checked, maximum two-cookie gap 296.85px vs theoretical 307.54px including pickup margins. Source verified; human playtest pending.
+
 ## 6. Enemy studio
 - [ ] Later brainstorm: enemy and obstacle roster, distinct telegraphs, counterplay and difficulty gating. Ideas: advanced demolition enemy fires cartoon RPG-like projectile at presents (destroys platforms, not direct player damage); rare flying cookie-eater consumes visible cookies but never spawns or removes cookies in the essential final ascent. Evaluate fairness and theme equivalents before implementation.
 - [ ] Strengthen ice: very low traction/retained momentum, no stamina recharge on frozen platforms, charging does not halt sliding, clearer frost warning. Test avoidability and emergency jump viability.
