@@ -70,6 +70,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Balance distance, platform density/durability, resources, enemy frequency, precision and finale. Display distance before attempt (proposed).
 - [ ] Preserve campaign 1–50 and seeded Endless retries; no accidental impossible layouts from generation bugs.
 
+- [x] Captain playtest PASS v0.44c. v0.45 published variable seeded Level 50/Endless distances 1,000–2,000m, distance-dependent intensity, square/medium/wide mix and spin, route and cookie tuning, finale spacing capped based on measured relative air-jump reach. 250 generated route tests passed; observed range 1,020–1,997m, max adjacent cookie gap 155.7px, two-cookie gap 307.7px, simulated relative rise 273.7px plus pickup radius margins. Campaign retries deterministic. Human playtest and actual route solvability/feel remain pending.
+
 ## 6. Enemy studio
 - [ ] Later brainstorm: enemy and obstacle roster, distinct telegraphs, counterplay and difficulty gating. Ideas: advanced demolition enemy fires cartoon RPG-like projectile at presents (destroys platforms, not direct player damage); rare flying cookie-eater consumes visible cookies but never spawns or removes cookies in the essential final ascent. Evaluate fairness and theme equivalents before implementation.
 - [ ] Strengthen ice: very low traction/retained momentum, no stamina recharge on frozen platforms, charging does not halt sliding, clearer frost warning. Test avoidability and emergency jump viability.
