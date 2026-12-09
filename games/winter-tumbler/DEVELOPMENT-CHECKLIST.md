@@ -14,6 +14,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Separate independent player state, input, physics, world state, collision/resource resolution, difficulty, theme, avatar, enemies and future multiplayer managers.
 - [ ] Stable entity IDs, seeded world generation, per-player animation/equipment, shared-world resource ownership.
 - [ ] Refactor without changing gameplay; verify parity before adding mechanics.
+- [x] v0.43a initial manager boundaries published and Captain reports gameplay feel and poses acceptable; full technical parity and deeper state separation remain pending.
 
 ## 3. Character rig and animation
 - [ ] Captain visual approval of v0.42c: fixed-length bones, articulated ankles, charge crouch with planted feet, correct jump foot orientation, skydive legs close and both arms trailing upward with asynchronous follow-through, both hands rock-and-roll gesture for all character types, landing force drives entire body down toward planted feet followed by rebound/recovery.
@@ -32,6 +33,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Preserve existing earned currency and purchases when migrating; bank gifts only on reaching destination per baseline.
 
 ## 5. Difficulty manager and campaign
+- [ ] Platform shape mix is a difficulty variable: square boxes easier, medium boxes intermediate, wide thin boxes harder, especially with faster rotation. Control shape ratios and spin speed independently; shorter intense climbs favor harder shapes, longer endurance climbs favor easier shapes. Proposed square/medium/wide ratios: easy 75/20/5, medium 45/40/15, hard 25/40/35, extreme 10/30/60; validate by playtesting.
 - [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; easy finale only levels 1–5; medium+ thereafter; Endless hard/extreme.
 - [ ] Increase finale cookie spacing progressively, with level 50 near maximum reachable air-jump distance but some margin; measure actual reach including falling world and gravity. Proposed 90–95% at highest tier, not yet measured.
 - [ ] Level 50 and Endless vary total distance between 1,000 and 2,000m; shorter climbs dense with challenges and scarce cookies/boxes, longer climbs simpler and more generous. Balance total challenge rather than always forcing 2,000m.
