@@ -18,6 +18,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] v0.43b published: player session, per-round entity IDs, extracted player motion preparation and world platform update. JS syntax and 60 deterministic state samples across levels 1/5/15/30/50 match v0.43a; Captain playtest PASS; independent browser/mobile verification pending. Multiple active players, per-player equipment and full collision/resource separation remain pending.
 
+- [x] v0.43c published: four-entry player registry, independent input/equipment/animation/resource records, extracted collision and resource resolution, exclusive collection ownership. Node syntax and 120 deterministic state/pose samples matched v0.43b across five campaign levels and all five Endless profiles; independent session and exclusive gift claim tests passed. Single-player remains the only active simulation; full multi-player motion, shared resource movement scheduling, networking and browser/mobile playtest remain pending.
+
 ## 3. Character rig and animation
 - [ ] Captain visual approval of v0.42c: fixed-length bones, articulated ankles, charge crouch with planted feet, correct jump foot orientation, skydive legs close and both arms trailing upward with asynchronous follow-through, both hands rock-and-roll gesture for all character types, landing force drives entire body down toward planted feet followed by rebound/recovery.
 - [ ] Verify smooth transitions, foot planting, mixed parts and all seven poses (stand, charge, jump, fall, skydive, landing, celebrate).
