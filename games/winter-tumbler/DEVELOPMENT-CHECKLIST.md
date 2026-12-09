@@ -1,6 +1,6 @@
 # Ho Ho ... Oh No — Master development checklist
 Updated 2026-12-09. Captain = Roy. Fun gameplay is the highest priority.
-This checklist consolidates known decisions and pending work; unchecked items are not authorization to implement. Proposed details remain subject to Captain approval. Update status after each build and distinguish source verification from playtesting.
+This checklist consolidates known decisions and pending work; unchecked items are not authorization to implement. Proposed details remain subject to Captain approval. Update status after each build and distinguish source verification from playtesting. Every build handoff must include a targeted playtest checklist.
 
 ## 1. Baseline and release discipline
 - [x] Preserve immutable [v0.40 gameplay checkpoint](GAMEPLAY-CHECKPOINT.md).
@@ -24,6 +24,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Captain visual approval of v0.42c: fixed-length bones, articulated ankles, charge crouch with planted feet, correct jump foot orientation, skydive legs close and both arms trailing upward with asynchronous follow-through, both hands rock-and-roll gesture for all character types, landing force drives entire body down toward planted feet followed by rebound/recovery.
 - [ ] Verify smooth transitions, foot planting, mixed parts and all seven poses (stand, charge, jump, fall, skydive, landing, celebrate).
 - [ ] Integrate approved rig into main game without changing physics.
+
+- [x] v0.43d source published: preserve roll/apex X and existing landing; descending at velocity 9 or higher snaps to horizontal skydiving, legs together and both arms trailing upward with asynchronous flapping. Pose tests passed in both directions; visual playtest pending. Physics unchanged.
 
 ## 4. Avatar collection and shop
 - [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
@@ -57,6 +59,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Independent cosmetic avatars; equal starts; collision strength and rewards require playtesting.
 - [ ] Recommended local sandbox with CPU opponents before online networking; authoritative server, rooms and synchronization later. GitHub Pages alone is insufficient for server.
 - [ ] Spectator switching, survivor counter, cheering, podium and rewards are proposed, not approved requirements.
+
+- [ ] Resource scaling by player count must be sublinear, not one-to-one. Proposed starting multipliers 1.00/1.35/1.65/1.90 for 1/2/3/4 players; tune cookie and gold separately. Preserve competition.
 
 ## 8. Themes, cinematic and content
 - [ ] Theme manager separates presentation from difficulty and universal mechanics; Christmas first, cargo crates/cargo plane alternative requested.
