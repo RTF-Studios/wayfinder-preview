@@ -56,6 +56,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] Captain approved v0.7 character art, including Mr. G and Knight. v0.44 integrated collection: 1,650 parts, independent purchase/equip, persistent collection, shared legacy wallet, legacy cosmetics preserved, initial Santa defaults, silver/gold prerequisites, preview and cosmetic-only rig rendering. Mock DOM test passed purchase costs, cross-slot isolation, equipment persistence across setup, and rendering; source verified. Browser/playtest and pricing balance pending. Theme-neutral umbrella title may be considered later; Christmas name retained.
 
+- [x] v0.44a fixes v0.44 blocking canvas-selection regression (game renderer was targeting collection canvas); explicit game ID, separate rendered preview, breathing idle and rotating showcase, eight original victory celebrations, persistent purchase/equip, per-player equipped victory emote. Mock DOM verified separate canvas draw calls, wallet debit and persistent equipped emote on setup; real browser playtest pending. Mark v0.44 failed; superseded by v0.44a.
+
 ## 5. Difficulty manager and campaign
 - [ ] Platform shape mix is a difficulty variable: square boxes easier, medium boxes intermediate, wide thin boxes harder, especially with faster rotation. Control shape ratios and spin speed independently; shorter intense climbs favor harder shapes, longer endurance climbs favor easier shapes. Proposed square/medium/wide ratios: easy 75/20/5, medium 45/40/15, hard 25/40/35, extreme 10/30/60; validate by playtesting.
 - [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; easy finale only levels 1–5; medium+ thereafter; Endless hard/extreme.
