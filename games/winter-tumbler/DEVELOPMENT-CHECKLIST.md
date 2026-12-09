@@ -43,6 +43,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Preserve campaign 1–50 and seeded Endless retries; no accidental impossible layouts from generation bugs.
 
 ## 6. Enemy studio
+- [ ] Preserve student-discovered ninja hitchhiking: difficult landing on ninja allows upward ride for a random 50–100 meters of actual climb progress, then ninja deploys parachute and leaves. No automatic mounting assistance. Proposed one allowance per ninja to prevent resetting by remounting; visual warning optional.
 - [ ] Review ninja and frost elf appearance, animation and attacks; see [enemy review](ENEMY-REVIEW.md).
 - [ ] Readable silhouettes, anticipation, impact/recovery, fair counterplay, theme variants, difficulty and multiplayer compatibility (proposed criteria).
 - [ ] Test enemy changes separately before integration.
