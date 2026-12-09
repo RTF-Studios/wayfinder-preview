@@ -16,7 +16,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 - [ ] Refactor without changing gameplay; verify parity before adding mechanics.
 - [x] v0.43a initial manager boundaries published and Captain reports gameplay feel and poses acceptable; full technical parity and deeper state separation remain pending.
 
-- [x] v0.43b published: player session, per-round entity IDs, extracted player motion preparation and world platform update. JS syntax and 60 deterministic state samples across levels 1/5/15/30/50 match v0.43a; browser/Captain playtest pending. Multiple active players, per-player equipment and full collision/resource separation remain pending.
+- [x] v0.43b published: player session, per-round entity IDs, extracted player motion preparation and world platform update. JS syntax and 60 deterministic state samples across levels 1/5/15/30/50 match v0.43a; Captain playtest PASS; independent browser/mobile verification pending. Multiple active players, per-player equipment and full collision/resource separation remain pending.
 
 ## 3. Character rig and animation
 - [ ] Captain visual approval of v0.42c: fixed-length bones, articulated ankles, charge crouch with planted feet, correct jump foot orientation, skydive legs close and both arms trailing upward with asynchronous follow-through, both hands rock-and-roll gesture for all character types, landing force drives entire body down toward planted feet followed by rebound/recovery.
