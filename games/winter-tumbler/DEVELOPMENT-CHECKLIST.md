@@ -33,7 +33,7 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] Captain approved v0.43f freefall visually.
 
-- [x] v0.43g minor freefall correction: raised head by 7px, narrowed rear feet to 22px center separation, narrowed knee spacing; mirrored in Outfit Studio v0.2. Syntax and published source verified; visual check pending.
+- [x] v0.43g minor freefall correction: raised head by 7px, narrowed rear feet to 22px center separation, narrowed knee spacing; mirrored in Outfit Studio v0.2. Syntax and published source verified; Captain visually approved and locked freefall in v0.43g.
 
 ## 4. Avatar collection and shop
 - [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
