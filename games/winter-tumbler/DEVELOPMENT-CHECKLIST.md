@@ -27,6 +27,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] v0.43d source published: preserve roll/apex X and existing landing; descending at velocity 9 or higher snaps to horizontal skydiving, legs together and both arms trailing upward with asynchronous flapping. Pose tests passed in both directions; visual playtest pending. Physics unchanged.
 
+- [x] v0.43e published: Captain rejected sideways freefall; revised to front-facing, upright head, raised outward arms, bent spread legs, foreshortened silhouette and slight banking. Syntax verified; visual approval pending. No physics changes.
+
 ## 4. Avatar collection and shop
 - [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
 - [ ] 11 named colors: red, orange, yellow, green, blue, violet, teal, white, black, silver, gold (nine standard + two metallic).
