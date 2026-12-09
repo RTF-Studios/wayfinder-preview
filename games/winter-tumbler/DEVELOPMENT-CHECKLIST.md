@@ -48,6 +48,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] Outfit Studio v0.1 published: 25 concept characters, six individually selectable slots, 11 finishes, pose preview and isolated per-slot metallic unlock demo. Source syntax and upload verified; artwork and browser interaction approval pending. Mr. G is a placeholder pending photo; game integration and migration pending.
 
+- [x] Outfit Studio v0.3 distinct-part audit: 25 unique drawing traces per head, torso, arm and leg at identical color/pose; rigid forked Snowman branches, articulated Skeleton bones, themed limb detailing. Visual distinctiveness still requires Captain approval.
+
 ## 5. Difficulty manager and campaign
 - [ ] Platform shape mix is a difficulty variable: square boxes easier, medium boxes intermediate, wide thin boxes harder, especially with faster rotation. Control shape ratios and spin speed independently; shorter intense climbs favor harder shapes, longer endurance climbs favor easier shapes. Proposed square/medium/wide ratios: easy 75/20/5, medium 45/40/15, hard 25/40/35, extreme 10/30/60; validate by playtesting.
 - [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; easy finale only levels 1–5; medium+ thereafter; Endless hard/extreme.
