@@ -29,6 +29,8 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 - [x] v0.43e published: Captain rejected sideways freefall; revised to front-facing, upright head, raised outward arms, bent spread legs, foreshortened silhouette and slight banking. Syntax verified; visual approval pending. No physics changes.
 
+- [x] v0.43f: replace global vertical squash with full-size parts stacked behind upright head; torso behind head, limbs bent outward/upward, slight banking with counter-rotated head. Syntax and source verification passed; visual approval pending.
+
 ## 4. Avatar collection and shop
 - [ ] 25 characters: Santa, Christmas Elf, Snowman, Gingerbread Man, Nutcracker, Robot, Alien, Monster, Dinosaur, Skeleton, Ninja, Samurai, Viking, Medieval Knight, Astronaut, Cyberpunk Skater, Pirate, Yeti, Demon, Dragon, Angel, woman CEO, Trump-inspired President, Skydiver, Mr. G teacher (reference photo needed for likeness). First 20 roster proposed by assistant; five additions requested by Captain.
 - [ ] 11 named colors: red, orange, yellow, green, blue, violet, teal, white, black, silver, gold (nine standard + two metallic).
