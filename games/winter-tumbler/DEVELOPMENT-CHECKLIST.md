@@ -1,5 +1,5 @@
 # Ho Ho ... Oh No — Master development checklist
-Updated 2026-12-09. Captain = Roy. Fun gameplay is the highest priority.
+Updated 2026-12-10. Captain = Roy. Fun gameplay is the highest priority.
 This checklist consolidates known decisions and pending work; unchecked items are not authorization to implement. Proposed details remain subject to Captain approval. Update status after each build and distinguish source verification from playtesting. Every build handoff must include a targeted playtest checklist.
 
 ## 1. Baseline and release discipline
@@ -64,11 +64,11 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 ## 5. Difficulty manager and campaign
 - [ ] Platform shape mix is a difficulty variable: square boxes easier, medium boxes intermediate, wide thin boxes harder, especially with faster rotation. Control shape ratios and spin speed independently; shorter intense climbs favor harder shapes, longer endurance climbs favor easier shapes. Proposed square/medium/wide ratios: easy 75/20/5, medium 45/40/15, hard 25/40/35, extreme 10/30/60; validate by playtesting.
-- [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; easy finale only levels 1–5; medium+ thereafter; Endless hard/extreme.
+- [ ] Preserve two-act climb then one-shot cookie finale; consumed cookies do not respawn; difficulty-scaled finale across all 50 choices.
 - [ ] Increase finale cookie spacing progressively, with level 50 near maximum reachable air-jump distance but some margin; measure actual reach including falling world and gravity. Proposed 90–95% at highest tier, not yet measured.
-- [ ] Level 50 and Endless vary total distance between 1,000 and 2,000m; shorter climbs dense with challenges and scarce cookies/boxes, longer climbs simpler and more generous. Balance total challenge rather than always forcing 2,000m.
+- [ ] Difficulty 50 varies total distance between 1,000 and 2,000m; shorter climbs dense with challenges and scarce cookies/boxes, longer climbs simpler and more generous. Balance total challenge rather than always forcing 2,000m.
 - [ ] Balance distance, platform density/durability, resources, enemy frequency, precision and finale. Display distance before attempt (proposed).
-- [ ] Preserve campaign 1–50 and seeded Endless retries; no accidental impossible layouts from generation bugs.
+- [ ] Replace campaign/Endless distinction with 50 replayable difficulty choices; random generation on every fresh run, bounded by difficulty and reachability; preserve records and streaks per difficulty. Remove redundant Endless menu; true never-ending alternating platform/cookie mode is a soft pin only.
 
 - [x] Captain playtest PASS v0.44c. v0.45 published variable seeded Level 50/Endless distances 1,000–2,000m, distance-dependent intensity, square/medium/wide mix and spin, route and cookie tuning, finale spacing capped based on measured relative air-jump reach. 250 generated route tests passed; observed range 1,020–1,997m, max adjacent cookie gap 155.7px, two-cookie gap 307.7px, simulated relative rise 273.7px plus pickup radius margins. Campaign retries deterministic. Human playtest and actual route solvability/feel remain pending.
 
@@ -105,6 +105,14 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 ## 9. Release and ancillary work
 - [ ] Android/mobile testing; potential Play Store packaging (Capacitor proposed), offline single-player, no ads/IAP/accounts initially proposed.
 - [ ] CS Wayfinder 2110201 v0.40 download added on GitHub; browser download and Drive copy still unverified/pending (separate teaching task).
+
+## 10. Captain design lock — 2026-12-10 (approved; implementation pending)
+- [ ] Two map-generation profiles only: 1–2 players use current 480-wide map and normal 150 HP presents; 3–4 players share 720-wide map and 300 HP presents (2× durability). No special third map for three players. Each profile has independently tuned horizontal spawning, platform quantities, cookie quantities and safe route coverage. One/three players have more room than two/four; scarcity should drive competition without mass early deaths. Resource scaling remains sublinear; actual quantities require playtesting.
+- [ ] Multiplayer: 2–4 contestants, human or AI; player chooses whether vacant lobby slots are filled by bots or left empty. Shared resources, bumping, separate starting packages and elimination/spectating retained.
+- [ ] All difficulties use bounded procedural variation across distance, layout, resource availability, encounter profiles and enemy frequency. Preserve the learned, fun attack patterns; inverse frequency/aggression coupling is a soft pin, not scheduled. Difficulty controls the range, not a fixed handcrafted map. Replay any enjoyable difficulty to earn treasures. Track streaks by difficulty.
+- [ ] Retain Christmas identity, sleigh, presents and cookies; prioritize randomized background variety. Full environment reskins deferred; if revived, identical gameplay dimensions and mechanics remain mandatory.
+- [ ] Story intro: rebellious overworked elves tip the sleigh mid-flight, throwing Santa off; elves then try to prevent his return. Green elf uniforms with red accents, adorable but angry expressions; flying attacker visibly an elf, mask off at side and quick mask-on animation before attack. Subtle mid-flight one-time redirect, avoid overt solution telegraphs. Frequency scales with difficulty; active attackers make one attack and depart, later difficulties allow a 50% chance of a second attack. Trap boxes exempt. Captain praised pacing at 1/10/25. Keep these patterns stable.
+- [ ] Next development: unified difficulty manager/menu, removal of legacy Endless entry, replay and per-difficulty records, bounded procedural variance; preserve current movement, enemy attacks, cosmetics and saves. Follow with two-profile world generation validation, then local AI multiplayer before networking. No gameplay build authorized by this pin update.
 
 ## Working order
 Recommended: architecture parity → rig approval → avatar art/shop → difficulty → enemies → local multiplayer → themes/cinematic/polish → online/release. Captain may reprioritize. Preserve older builds. No gameplay implementation is authorized by this checklist alone.
