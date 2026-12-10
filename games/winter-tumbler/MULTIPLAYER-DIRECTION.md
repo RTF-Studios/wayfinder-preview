@@ -1,11 +1,11 @@
-# Ho Ho ... Oh No — Multiplayer direction
+# HoHoOhNo! — Multiplayer direction
 
 ## Captain-approved design
-- Future competitive survival climb, maximum four players.
+- Emergent cooperative/competitive survival climb, maximum four players; one ruleset, no separate team modes.
 - Each player starts on a separate present.
 - Shared climbing world, bumping opponents, competing for and stealing resources.
-- Permanent round elimination on death; eliminated players spectate survivors.
-- Last survivor must still reach the sleigh to win; all players may die with no winner.
+- One grace death per player: ghost for one second, respawn near top of screen, 0.5 seconds of attack immunity. Second death permanently eliminates; eliminated players spectate survivors.
+- Finishers qualify for the shared golden gift pool; split equally among finishers (remainder handling pending). If nobody reaches the sleigh, everyone loses the pool. Last active survivor must still finish for their own eligibility; already secured finishers retain eligibility.
 - Independent cosmetic avatar parts remain cosmetic only.
 - Fun gameplay is the highest priority.
 
@@ -22,4 +22,12 @@ Do not change approved single-player physics or the v0.40 checkpoint merely to p
 - Shared destructible presents and cookies: leaders get fresh resources and route choice but greater elf pressure; trailers get leftovers and damaged platforms but little/no direct elf pressure. No artificial catch-up boosts.
 - Direct elf targeting by current altitude rank among active contestants: 2 players 100/0%; 3 players 70/30/0%; 4 players 50/35/15/0%. Select target at attack preparation; stray attacks may hit anyone. Same treatment for humans and bots.
 - Movement-based combat: light bumps, momentum tackles, platform sabotage via existing jump damage, springboard recoil, direct descending stomp as hardest and most punishing move (attacker rebounds, victim driven downward), nearby air jump creates radial knockback away from attacker at normal stamina cost. Brief anti-chain-hit protection proposed; exact tuning pending. Grappling and projectiles experimental/deferred.
-- Next: v0.50 two independent contestants on existing 480-wide map, then v0.51 input-only CPU, v0.52 competitive interactions, v0.53 720-wide three/four contestant map. Preserve solo gameplay and separate solo rankings. Fun is highest priority.
+- Historical sequence superseded by CPU competency gate below. Preserve solo gameplay and separate solo rankings. Fun is highest priority.
+
+## Captain design lock — December 10, 2026
+- Official title: HoHoOhNo! (no spaces or ellipsis). Legacy paths remain for release compatibility.
+- Players may cooperate, compete, form alliances or change their minds mid-round; no forced teams or separate coop/competitive rulesets. Shared gold pool rewards eligible sleigh finishers equally. No finisher means no payout. Exact remainder handling and local/online reward accounting pending.
+- Grace respawn: one per multiplayer contestant, one-second ghost period, near top of visible screen on viable footing, 0.5 seconds of immunity. Proposed respawn stamina 50 and retained cookie reserves; tune through playtesting. Solo unchanged. Grace respawn supersedes earlier no-artificial-catch-up rule only for this explicit mechanic.
+- Defense: S/down halves movement and incoming attack force, drains normal stamina slowly (initial implementation 5/sec), suspends regeneration, breaks at zero; jump cancels defense without reducing jump power. Timing rather than holding. Crossed arms preferred; subtle transparent glass bubble only if pose is insufficient. v0.50c source published, live visual/gameplay testing pending.
+- Simulation mode: CPU solo, same physics and four inputs, automatic retries, 1x/2x/4x, session statistics and optional targeting overlay; no human gold/rank/streak changes. v0.50b source published; runtime and success rates unverified.
+- NEXT GATE: v0.50d CPU training, before new multiplayer features. Improve jump trajectory prediction, safe route selection, charge/aim, midair recovery, stamina/cookie management, final cookie chain and sleigh approach. Proposed acceptance target 95 wins in 100 randomized Difficulty 1 runs, measured with actual game rules and input-only CPU. Do not claim pass without measured results. Captain reports earlier CPU dies on first jump. Grace lives, shared rewards and physical multiplayer combat remain queued, not implemented.
