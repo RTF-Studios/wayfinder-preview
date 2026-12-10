@@ -116,3 +116,5 @@ This checklist consolidates known decisions and pending work; unchecked items ar
 
 ## Working order
 Recommended: architecture parity → rig approval → avatar art/shop → difficulty → enemies → local multiplayer → themes/cinematic/polish → online/release. Captain may reprioritize. Preserve older builds. No gameplay implementation is authorized by this checklist alone.
+
+- [x] v0.48 published: unified replayable difficulty menu, no legacy Endless entry; same-difficulty fresh climb after victory, same-seed retry, bounded distance/layout/resource/encounter variation at every difficulty, per-difficulty persistent wins/streak/best/meters and legacy Endless record migration to difficulty 50. Syntax and simulated DOM verified; 200 generated maps and exact seeded retries at 1/10/25/50 passed; streak reset on abandoned active attempt and same-difficulty replay passed. Browser executable unavailable; Captain gameplay/mobile validation pending. Next: two map-generation profiles.
