@@ -50,6 +50,43 @@ async function run(){
  if(!fs.existsSync(p)){fail(f,'missing HTML');continue}
  const html=fs.readFileSync(p,'utf8');
  if(/^(Tech|CS|AAVTC)\/\d{7}\.html$/.test(f))for(const issue of validateGuideIdentity(f,html))fail(f,issue);
+
+ // Captain-approved ungraded semester-review guides only. Other Unit 00 work
+ // remains subject to the normal Collector submission contract.
+ if(['Tech/3000101.html','CS/2000101.html','AAVTC/1000101.html'].includes(f)){
+   const day=path.basename(f,'.html');
+   check(html.includes('name="wf-practice" content="local-review"'),f,'missing local practice identity');
+   check(html.includes('name="wf-dayid" content="'+day+'"'),f,'wrong practice DayID');
+   check(!/docs\.google\.com\/forms|WAYFINDER_CONFIG|<form\b/i.test(html),f,'practice must not submit to Collector');
+   for(const width of [1280,390]){
+     const page=await browser.newPage({viewport:{width,height:800}});
+     const errors=[],network=[];page.on('pageerror',e=>errors.push(e.message));
+     await page.route(/^https?:\/\//,route=>{network.push(route.request().url());return route.abort()});
+     try{
+       await page.goto(pathToFileURL(p).href,{waitUntil:'domcontentloaded'});
+       const sections=page.locator('#study section');
+       check(await sections.count()===10,f,'ten study sections');
+       check(await page.locator('#study fieldset').count()===100,f,'100 practice questions');
+       check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),f,'practice horizontal overflow '+width);
+       const data=await page.evaluate(()=>JSON.parse(document.getElementById('study-data').textContent));
+       check(data.length===10&&data.every(s=>s.questions.length===10&&s.questions.every(q=>q.correct.length&&q.correct.every(x=>Number.isInteger(x)&&x>=0&&x<q.options.length))),f,'valid answer data');
+       const first=sections.first(),questions=first.locator('fieldset');
+       for(let i=0;i<10;i++)for(const choice of data[0].questions[i].correct)await questions.nth(i).locator('input').nth(choice).check();
+       await first.getByRole('button',{name:'Check Section'}).click();
+       check((await first.locator('.status').innerText()).startsWith('10 / 10 correct'),f,'perfect response score');
+       check(await first.locator('.feedback.good:visible').count()===10,f,'correct feedback');
+       await sections.nth(1).getByRole('button',{name:'Check Section'}).click();
+       check((await sections.nth(1).locator('.status').innerText()).includes('10 unanswered'),f,'blank response feedback');
+       page.once('dialog',d=>d.accept());
+       await page.getByRole('button',{name:'Reset All Practice'}).click();
+       check(await page.locator('#study input:checked').count()===0,f,'reset clears answers');
+       check((await page.locator('#progress').innerText()).startsWith('0 of 10'),f,'reset clears scores');
+       check(await page.locator('#study .feedback:visible').count()===0,f,'reset clears feedback');
+       check(errors.length===0&&network.length===0,f,'offline practice errors '+errors.join('; '));
+     }finally{await page.close();}
+   }
+   continue;
+ }
  const js=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n');
  check(/execCommand\(\s*['"]copy['"]\s*\)/.test(js),f,'must use synchronous copy');
  check(!/navigator\.(?:clipboard|permissions)\b/.test(js),f,'permission API forbidden');
