@@ -222,3 +222,6 @@ Captain GO. [Play v1.40](https://rtf-studios.github.io/wayfinder-preview/games/w
 
 ## 2026-12-16 — Restore regeneration animation (pending Captain GO)
 Captain playtest v1.40: retain original flying-in/reappearing animation when a destroyed present regenerates. Restore visual approach from offscreen, tumble and scale-up, smoothly tracking the replacement's continuously advancing glide route. No collision until materialization; avoid visual snap at handoff. Normal offscreen crossing/reentry remains distinct from destruction regeneration. Hold implementation during ongoing playtest.
+
+## 2026-12-16 — Spawn deck declutter (pending GO)
+Captain requests elimination of all extra presents in spawn deck. Preserve only necessary player launch supports; remove surplus opening platforms, use staggered single-present opening rows. Audit staggered launch setup and all player counts; preserve safe starts. Exact launch support layout to be verified. Hold during playtest.
