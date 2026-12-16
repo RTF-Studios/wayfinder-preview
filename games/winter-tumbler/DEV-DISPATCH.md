@@ -231,3 +231,6 @@ Captain GO for regeneration animation and spawn deck cleanup. Commit 0f5166f30b5
 
 ## 2026-12-16 — Lower general present density (pending GO)
 Captain requests 10–20% fewer presents across all difficulties. Proposed midpoint 15% reduction via average normal row spacing multiplier 1/0.85 (~1.176), preserving difficulty progression, launch supports, finale cookie chain and movement settings. Audit reachability with drifting platforms; actual counts vary with rounding and level length. Hold until GO.
+
+## 2026-12-16 — Spawn clutter persists (reopened, pending GO)
+Captain reports starting area still bloated after v1.41. Prior spawn cleanup insufficient in playtest. Audit all setup and runtime generation paths, not only staggered launch pairs. Target one necessary launch support per player and one present per staggered opening row, no surplus recovery or parallel presents in opening area. Combine with global density reduction; verify actual opening counts and reachability across modes. Cause not yet verified.
