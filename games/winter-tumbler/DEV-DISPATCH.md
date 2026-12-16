@@ -249,3 +249,6 @@ Captain corrects v1.40 weight model: no continuous downward load from standing o
 
 ## 2026-12-16 — Displacement cap clarification (pending GO)
 Captain delegates numerical cap; purpose is to prevent platforms becoming unusable. Initial tuning proposed +40px (4m) maximum total downward physical offset including collision effects, gentle landing 5–10px, hard landing 15–25px, small jump 5–8px, full charge 15–20px, approximately one-second unloaded recovery. Reduce cap locally if needed for route reachability; test combined oscillation, drift and physical displacement, particularly after density reduction. Numbers provisional, gameplay usability takes priority. No implementation yet.
+
+## 2026-12-16 — Soundtrack asset policy (approved, awaiting assets)
+Captain authorizes bitrate/encoding optimization for size and performance, requires original supplied audio retained unchanged for future re-encoding. Archive masters separately from game-ready derivatives; record source, encoding and usage rights. Initial proposed target 96–128 kbps stereo MP3 or comparable Opus, tune by listening and compatibility. Load tracks as needed; preserve offline distribution capability and separate music/SFX controls. No audio assets received or processed yet.
