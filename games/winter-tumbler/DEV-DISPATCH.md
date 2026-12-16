@@ -228,3 +228,6 @@ Captain requests elimination of all extra presents in spawn deck. Preserve only 
 
 ## 2026-12-16 — v1.41 experimental
 Captain GO for regeneration animation and spawn deck cleanup. Commit 0f5166f30b52d5c5137e6d4ec59036fc9695b61b; [play](https://rtf-studios.github.io/wayfinder-preview/games/winter-tumbler/HoHoOhNo-v1.41.html). Restored existing incoming animation for gliding replacements by removing render exclusion; removed unoccupied staggered launch platforms; first four normal rows exclude width-funded extras, which resume later. JS syntax passed. Browser playtest, moving-target animation handoff, launch reachability and all player counts unverified. Other backlog unchanged.
+
+## 2026-12-16 — Lower general present density (pending GO)
+Captain requests 10–20% fewer presents across all difficulties. Proposed midpoint 15% reduction via average normal row spacing multiplier 1/0.85 (~1.176), preserving difficulty progression, launch supports, finale cookie chain and movement settings. Audit reachability with drifting platforms; actual counts vary with rounding and level length. Hold until GO.
