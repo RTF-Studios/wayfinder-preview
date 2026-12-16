@@ -1,8 +1,8 @@
 # HoHoOhNo! release history
 
-[Current play link](https://rtf-studios.github.io/wayfinder-preview/games/winter-tumbler/play.html)
+[Canonical v1.38 play link](https://rtf-studios.github.io/wayfinder-preview/games/winter-tumbler/HoHoOhNo-v1.38.html)
 
-Preserve versioned releases; never replace an older released build with a newer version. Record changes, test results and known limitations before updating play.html. Historical entries reconstructed from development notes; older entries are not exhaustive.
+Preserve versioned releases; never replace an older released build with a newer version. Record changes, test results and known limitations before promoting a version-specific release. Historical entries reconstructed from development notes; older entries are not exhaustive.
 
 | Version | Changes |
 |---|---|
@@ -28,3 +28,121 @@ Preserve versioned releases; never replace an older released build with a newer 
 | [0.40](Ho-Ho-Oh-No-Gameplay-Checkpoint-v0.40.html) | Captain-approved gameplay checkpoint. |
 
 Earlier details: DEVELOPMENT-CHECKLIST.md and MULTIPLAYER-DIRECTION.md. Historical links are relative to this repository directory; use GitHub Pages base for playable versions. Browser verification is distinct from source and simulation checks.
+
+## Recovered Git commit records (2026-12-16 audit)
+Commit messages are historical evidence, not independent gameplay test results. Search coverage is incomplete.
+
+- 2026-12-11 — [23ecac9a](https://github.com/RTF-Studios/wayfinder-preview/commit/23ecac9a5f11c9411208c86cfb728cb4ec95ba3a): Publish HoHoOhNo! v0.55b
+- 2026-12-11 — [383c3a54](https://github.com/RTF-Studios/wayfinder-preview/commit/383c3a541d1f3648e4cbf73a9cebb3ad599afac2): Publish HoHoOhNo! v0.55a
+- 2026-12-11 — [d9fdb60f](https://github.com/RTF-Studios/wayfinder-preview/commit/d9fdb60fb9e14962b51f735c508719326ae0199c): HoHoOhNo! v0.55a: Nemesis excluded from conventional abilities
+- 2026-12-11 — [f7759d2f](https://github.com/RTF-Studios/wayfinder-preview/commit/f7759d2f289ca0598ff05355e932bd9f9a8aab9c): Publish HoHoOhNo v0.52 to permanent play link
+- 2026-12-11 — [04dc848a](https://github.com/RTF-Studios/wayfinder-preview/commit/04dc848a297fbe1e0a31ca5fdb6a3a1c9a0b4dae): Update Santa Jump demo download to HoHoOhNo! v0.52
+- 2026-12-10 — [532dd9cd](https://github.com/RTF-Studios/wayfinder-preview/commit/532dd9cd68547a8e544844639a8b3bf1397f2a30): HoHoOhNo! v0.50e side clearance then landing waypoint CPU
+- 2026-12-10 — [af4a9427](https://github.com/RTF-Studios/wayfinder-preview/commit/af4a9427bb1aa28bef71aeb01fc039f7be8c5af0): HoHoOhNo! v0.50b trajectory planning and solo CPU simulation
+- 2026-12-11 — [ee8979e6](https://github.com/RTF-Studios/wayfinder-preview/commit/ee8979e64dc935f128c6c2e19366bbe8c17a3375): HoHoOhNo! v0.55b ability visibility, safe mount, tutorials and respawn
+- 2026-12-15 — [62ae254b](https://github.com/RTF-Studios/wayfinder-preview/commit/62ae254bc3520f03318b8fff94433588ea8690be): Release HoHoOhNo v1.27: treasure odds, grace hearts and contested arena healing
+- 2026-12-10 — [d4764bc6](https://github.com/RTF-Studios/wayfinder-preview/commit/d4764bc61675ae601f18efe80e92b86446e2bd50): HoHoOhNo! v0.50d input-only CPU route and air-jump planning
+- 2026-12-10 — [36816d37](https://github.com/RTF-Studios/wayfinder-preview/commit/36816d373398adcd0016fc873676160f4406dd24): Lock HoHoOhNo! emergent multiplayer, grace life, defense and CPU training priorities
+- 2026-12-10 — [f9d7b98b](https://github.com/RTF-Studios/wayfinder-preview/commit/f9d7b98baa048e56aa4d26f4a8ed37b01a5f8944): HoHoOhNo! v0.50c timed stamina defense and crossed-arm guard pose
+- 2026-12-08 — [77976c85](https://github.com/RTF-Studios/wayfinder-preview/commit/77976c853393b39f973429d2a7b41de1634c631f): Archive Winter Tumbler v0.40
+- 2026-12-08 — [9a8eb313](https://github.com/RTF-Studios/wayfinder-preview/commit/9a8eb3130c3880726a26a683ceefcb3a44cbf8d5): Archive Winter Tumbler v0.39
+- 2026-12-08 — [2fc15033](https://github.com/RTF-Studios/wayfinder-preview/commit/2fc1503374a4402cb89009d227cac9d8cd9e30ca): Archive Winter Tumbler v0.38
+- 2026-12-08 — [05f744ea](https://github.com/RTF-Studios/wayfinder-preview/commit/05f744ea390ec8cc6c267d7f1b1c7862a8e33b22): Archive Winter Tumbler v0.37
+- 2026-12-08 — [a0f1af75](https://github.com/RTF-Studios/wayfinder-preview/commit/a0f1af750bb4f6af31bb2febcab7bec68c6352e3): Archive Winter Tumbler v0.36
+- 2026-12-08 — [3d9aab56](https://github.com/RTF-Studios/wayfinder-preview/commit/3d9aab5603e370033b474a38edd974334cd86803): Archive Winter Tumbler v0.35
+- 2026-12-08 — [c27970d4](https://github.com/RTF-Studios/wayfinder-preview/commit/c27970d465076f8cfcf5b569534a1dedc0100773): Archive Winter Tumbler v0.34
+- 2026-12-08 — [5193973d](https://github.com/RTF-Studios/wayfinder-preview/commit/5193973d707b94e1592825e7f3628cc042423045): Archive Winter Tumbler v0.33
+- 2026-12-08 — [24eee704](https://github.com/RTF-Studios/wayfinder-preview/commit/24eee704e01309287b3e0ea2f46db990e94dab92): Archive Winter Tumbler v0.32
+- 2026-12-08 — [a4734a32](https://github.com/RTF-Studios/wayfinder-preview/commit/a4734a3288f6621badd4849eabb1ceeafff934f8): Archive Winter Tumbler v0.31
+- 2026-12-08 — [1de75c4b](https://github.com/RTF-Studios/wayfinder-preview/commit/1de75c4b4fc3f2791dab3915f7f295381b1ac3ef): Archive Winter Tumbler v0.30
+- 2026-12-08 — [0d0ecf5b](https://github.com/RTF-Studios/wayfinder-preview/commit/0d0ecf5be5570a08f57b5637271320c6016a06a7): Archive Winter Tumbler v0.29
+- 2026-12-08 — [b50710f7](https://github.com/RTF-Studios/wayfinder-preview/commit/b50710f79836200ea5be943dc076d76a4a519fed): Archive Winter Tumbler v0.28
+- 2026-12-08 — [0010d7c3](https://github.com/RTF-Studios/wayfinder-preview/commit/0010d7c331b98f9c3a76043f75bce33b5cd0e756): Archive Winter Tumbler v0.27
+- 2026-12-08 — [cb83d056](https://github.com/RTF-Studios/wayfinder-preview/commit/cb83d056c0eca432a853c5e29055c3e280ef252e): Archive Winter Tumbler v0.26
+- 2026-12-08 — [c87a2956](https://github.com/RTF-Studios/wayfinder-preview/commit/c87a29562ccc33398fc9cac438a8c74b16be222e): Archive Winter Tumbler v0.25
+- 2026-12-08 — [5b858959](https://github.com/RTF-Studios/wayfinder-preview/commit/5b8589595d5095254a498151e32639f7c6bafc8f): Archive Winter Tumbler v0.24
+- 2026-12-08 — [33c9ab7f](https://github.com/RTF-Studios/wayfinder-preview/commit/33c9ab7f3b26c09ac29d7ab48901b3ccb17d30ea): Archive Winter Tumbler v0.23
+- 2026-12-08 — [fa0c3c72](https://github.com/RTF-Studios/wayfinder-preview/commit/fa0c3c72fda75ffff38fa0ff33593ea62d2e7f08): Archive Winter Tumbler v0.22
+- 2026-12-08 — [2e67ff8e](https://github.com/RTF-Studios/wayfinder-preview/commit/2e67ff8e727323ac6fa3856afabd8f6a157b43ea): Archive Winter Tumbler v0.21
+- 2026-12-08 — [e4ce798c](https://github.com/RTF-Studios/wayfinder-preview/commit/e4ce798c9e28c4e39e290cb98994fa5d59f51452): Archive Winter Tumbler v0.20
+- 2026-12-14 — [43340068](https://github.com/RTF-Studios/wayfinder-preview/commit/43340068e0855c58322c4db78d7a13b7598ebcf7): Publish Winter Tumbler v0.97 combat pass
+- 2026-12-14 — [4b735d8e](https://github.com/RTF-Studios/wayfinder-preview/commit/4b735d8e2f6fc882e05061056a3bc4d007bbf40d): Save Winter Tumbler v0.97 combat pass
+- 2026-12-08 — [9e0afd48](https://github.com/RTF-Studios/wayfinder-preview/commit/9e0afd48c6c910e840c0ae17e724a1a849b2cf34): Winter Tumbler v0.17: ninja elf rivals
+- 2026-12-08 — [6ac01d36](https://github.com/RTF-Studios/wayfinder-preview/commit/6ac01d36dc387aaa0dfa7f23a92e19e0b2bd0469): Add Winter Tumbler v0.1 playable platformer
+- 2026-12-08 — [f9c15c02](https://github.com/RTF-Studios/wayfinder-preview/commit/f9c15c028e1c1682ba791d7f80c0b8201b0836d1): Winter Tumbler v0.20: 50 selectable procedural stages
+- 2026-12-08 — [59bac899](https://github.com/RTF-Studios/wayfinder-preview/commit/59bac899ceaa8fb04d79d34f2a4e90b24fdfdd24): Winter Tumbler v0.19: wider lateral platform spacing
+- 2026-12-08 — [dec22755](https://github.com/RTF-Studios/wayfinder-preview/commit/dec22755b0a320a260556e0dd9e47e2fea597e7d): Winter Tumbler v0.16: rotated gift polygon collisions
+- 2026-12-08 — [cef69f4e](https://github.com/RTF-Studios/wayfinder-preview/commit/cef69f4e31638a8540a13ddf12f86964fd5ee930): Winter Tumbler v0.15: narrow foot collision box
+- 2026-12-08 — [159e88cb](https://github.com/RTF-Studios/wayfinder-preview/commit/159e88cbcb186b896905b71c0979d90129dd8e83): Winter Tumbler v0.12: alternating single-cookie gaps
+- 2026-12-08 — [e74878ec](https://github.com/RTF-Studios/wayfinder-preview/commit/e74878ecea9ec96d44a933e2bc34be3664ab7132): Winter Tumbler v0.14: velocity-based death and recovery
+- 2026-12-08 — [992684a0](https://github.com/RTF-Studios/wayfinder-preview/commit/992684a078b14a7df54c143eb32b4c1d00697be0): Winter Tumbler v0.7: off-route golden gift challenges
+- 2026-12-08 — [353a5a04](https://github.com/RTF-Studios/wayfinder-preview/commit/353a5a0465c18168048ec59cd79227493f1c8972): Winter Tumbler v0.2: sparse endless fixed-difficulty climb
+- 2026-12-08 — [4c73bec2](https://github.com/RTF-Studios/wayfinder-preview/commit/4c73bec259c542fbcee38529d64fb9df1ef1ac9c): Winter Tumbler v0.11: reusable platforms and successful-stage banking
+- 2026-12-08 — [27e59a40](https://github.com/RTF-Studios/wayfinder-preview/commit/27e59a40ce58b921b4b5097254fc0a9bae530d73): Winter Tumbler v0.10: sleigh finish and modular cosmetic shop
+- 2026-12-08 — [1ce20be0](https://github.com/RTF-Studios/wayfinder-preview/commit/1ce20be0817f782015ea5cce6f1f54ad66c8ee69): Winter Tumbler v0.3: rest stops, gold and skin shop
+- 2026-12-14 — [13d0a3c3](https://github.com/RTF-Studios/wayfinder-preview/commit/13d0a3c30400bd22dcf81b00d9ac6b16861032d4): Winter Tumbler v0.89: recover CPU from blocked jump routes and finale falls
+- 2026-12-08 — [e6c187ef](https://github.com/RTF-Studios/wayfinder-preview/commit/e6c187efee9ac8ec59b1d6118ede70df0c768430): Winter Tumbler v0.13: long skinny tumbling presents and render fix
+- 2026-12-08 — [7706396e](https://github.com/RTF-Studios/wayfinder-preview/commit/7706396e4eb92d8e94f05c6cab4e319bd2b6960f): Winter Tumbler v0.9: cookie-chain routes and sparse rest platforms
+- 2026-12-08 — [da4f441e](https://github.com/RTF-Studios/wayfinder-preview/commit/da4f441ed9b010bd3fe42d753670580f96ab7b49): Winter Tumbler v0.8: staggered solid platforms and strategic cookie chains
+- 2026-12-08 — [e2b626eb](https://github.com/RTF-Studios/wayfinder-preview/commit/e2b626eb62bf81e154644be3db00c5083b0987ab): Winter Tumbler v0.6: golden gift collectibles and skydiving death animation
+- 2026-12-08 — [050ab644](https://github.com/RTF-Studios/wayfinder-preview/commit/050ab644dc0bc07f43e16ce5407712e92fbf8989): Winter Tumbler v0.5: rescue gifts and spend them in shop
+- 2026-12-08 — [b4ba9034](https://github.com/RTF-Studios/wayfinder-preview/commit/b4ba9034b5c6c2a49b4511ee542ee6b6baa99627): Winter Tumbler v0.4: storm, tumbling gifts and two-cookie bank
+- 2026-12-08 — [e776164b](https://github.com/RTF-Studios/wayfinder-preview/commit/e776164bb6693fd93f619da9b17d416f61e6a11a): Winter Tumbler v0.18: cookie-only air jumps and directional collision fix
+- 2026-12-16 — [6224f904](https://github.com/RTF-Studios/wayfinder-preview/commit/6224f9042ddc9722ec1dc0aad02c8da0fe5f2a93): Document canonical v1.38 and approved pending development work
+- 2026-12-16 — [46f75201](https://github.com/RTF-Studios/wayfinder-preview/commit/46f75201e44acbee30f94605271225d61191021f): v1.38 explicit special boost ascent collision exemptions including pogo and firework dismount
+- 2026-12-15 — [8848495b](https://github.com/RTF-Studios/wayfinder-preview/commit/8848495b43f47796be7d9a08ea7a85b383d6482c): Add v1.23 standalone PeerJS connectivity lab (preserve v1.22)
+- 2026-12-15 — [9a6c87fe](https://github.com/RTF-Studios/wayfinder-preview/commit/9a6c87fe4136224eee223e05d021081ac6185600): v1.22 snowball freeze and bounded knockback
+- 2026-12-15 — [4f6b1010](https://github.com/RTF-Studios/wayfinder-preview/commit/4f6b10109ae70234d91f1ec3367f99ad15aac22b): v1.21 stronger dynamic foreground storms in Battlegrounds
+- 2026-12-15 — [f7128e79](https://github.com/RTF-Studios/wayfinder-preview/commit/f7128e79c8a4ba9956dd68415a97555b6a71dac0): v1.19 cached particle propulsion effects for boosts
+- 2026-12-15 — [c7659207](https://github.com/RTF-Studios/wayfinder-preview/commit/c7659207d021adfa8386c82d76a729678b85a103): v1.09 passive scuffle damage and arm flailing
+- 2026-12-15 — [d2b29682](https://github.com/RTF-Studios/wayfinder-preview/commit/d2b29682c030e213caa5f79eae7199ac856b997d): v1.07a jetpack impact damage below pogo bounce
+- 2026-12-15 — [9b075c00](https://github.com/RTF-Studios/wayfinder-preview/commit/9b075c00872960488e0e72ae5fc3292ed3d7b578): v1.07 universal damage and equipment combat pass
+- 2026-12-15 — [8efee2d4](https://github.com/RTF-Studios/wayfinder-preview/commit/8efee2d4ae14a9ae7a1137568523df633ddac167): Release v1.28: persisted adaptive climbing and arena difficulty
+- 2026-12-15 — [b406321d](https://github.com/RTF-Studios/wayfinder-preview/commit/b406321d6e49776f852926834d7856c0cce5a8ee): v1.11 global tutorial toggle and individual persistent dismissal
+- 2026-12-16 — [de85439a](https://github.com/RTF-Studios/wayfinder-preview/commit/de85439afda6c31bb137880965719b38d01939be): v1.37 restore upward obstacle collision regression while preserving swept landings
+- 2026-12-16 — [3ba42faa](https://github.com/RTF-Studios/wayfinder-preview/commit/3ba42faa2d036713c66ec655f8d599e8babde496): v1.34 final climb loot boundary and safe Nemesis/tutorial resume
+- 2026-12-16 — [03020434](https://github.com/RTF-Studios/wayfinder-preview/commit/030204341828993141d7455b2850eaffbd75389f): Release v1.32: solid descending platform contacts and clean finish banner
+- 2026-12-15 — [fdbfd87a](https://github.com/RTF-Studios/wayfinder-preview/commit/fdbfd87a506d208ea5332fd6d2c76f7a90f84813): v1.24: active elf target ranks and spawn milestone rebasing
+- 2026-12-15 — [889fe0a3](https://github.com/RTF-Studios/wayfinder-preview/commit/889fe0a347c424ef607389c3cf9ff41b02a6bd43): v1.23b: explicit STUN configuration and privacy-safe ICE diagnostics
+- 2026-12-15 — [aa2356fc](https://github.com/RTF-Studios/wayfinder-preview/commit/aa2356fcee4cfbf5709d6e8f648442abe18ab1d5): v1.18 universal damage scaling and easier finale cookie spacing
+- 2026-12-15 — [4b6c4e06](https://github.com/RTF-Studios/wayfinder-preview/commit/4b6c4e06b315aacc364becb46d55f49bfda61aad): v1.16 high velocity storm particles and bounded reactive precipitation
+- 2026-12-15 — [295189c0](https://github.com/RTF-Studios/wayfinder-preview/commit/295189c09a73ee1fc09609b07e26e5cdcb9d914f): v1.14 climbing treasure scaling and local human bounty transfers
+- 2026-12-15 — [37c923aa](https://github.com/RTF-Studios/wayfinder-preview/commit/37c923aae81b80c4122378af51fbb5e5bf14215f): v1.13 biome tinted lightning backlighting and transient silhouette layer
+- 2026-12-15 — [05c211f1](https://github.com/RTF-Studios/wayfinder-preview/commit/05c211f1f9c996c47b29e29f4445d7f5ce987960): v1.08 four-direction arena KO and distance edge indicators
+- 2026-12-15 — [f694c92c](https://github.com/RTF-Studios/wayfinder-preview/commit/f694c92c132b1797fc12cebc8ab596a65f06a1ee): v1.05: multiplayer Nemesis eligibility and deterministic debris metadata cache
+- 2026-12-16 — [a95d5d65](https://github.com/RTF-Studios/wayfinder-preview/commit/a95d5d65e634841803dcce9aa6f2f24e9410e8d3): Release v1.33: sideways ice slips, tumble pose and solid platform landings
+- 2026-12-15 — [56303bb9](https://github.com/RTF-Studios/wayfinder-preview/commit/56303bb9cfe6203e7d79b14c108490f207c77f2e): Release v1.30: personal sleigh victory celebrations before spectator or results
+- 2026-12-15 — [aec9c9a5](https://github.com/RTF-Studios/wayfinder-preview/commit/aec9c9a59e2efe9c51d25819350b288bd1f2aa99): v1.26: per-player cookie finale checkpoint retry with remaining life
+- 2026-12-15 — [42656ad0](https://github.com/RTF-Studios/wayfinder-preview/commit/42656ad0e3f13b43138d5ef9317680cd1179566a): v1.20 arena storm scenery, round-level Nemesis roll, reset difficulty
+- 2026-12-15 — [fb444778](https://github.com/RTF-Studios/wayfinder-preview/commit/fb4447783e17ab482c1b1219de0b30c73d16512f): v1.15 distinct biome foreground obstruction, longer lightning, reset global difficulty
+- 2026-12-15 — [98fa849b](https://github.com/RTF-Studios/wayfinder-preview/commit/98fa849ba5f9f5d110d377b492c1211e7ba95b1c): v1.02 optional per-frame performance recorder and local JSON export
+- 2026-12-16 — [d7cff92d](https://github.com/RTF-Studios/wayfinder-preview/commit/d7cff92df9eca5bf18191d6f1cad3b509aa30269): v1.36 movement-only damage-scaled ice slips with jump and stop control
+- 2026-12-15 — [36151bd6](https://github.com/RTF-Studios/wayfinder-preview/commit/36151bd692f9ba06c7933c09437df8f163c395d8): Release Ho Ho Oh No v1.31: Battlegrounds winner ceremony and applause
+- 2026-12-15 — [315546d7](https://github.com/RTF-Studios/wayfinder-preview/commit/315546d7cea60f955835403c9eac75dced5a8181): v1.25: pair first two climb rows for three or four contestants
+- 2026-12-15 — [887ce3b7](https://github.com/RTF-Studios/wayfinder-preview/commit/887ce3b75d6f339866977899bad8a6ba7da63c03): v1.17 compact stamina and damage display, layered haze across every biome
+- 2026-12-15 — [1b7505c0](https://github.com/RTF-Studios/wayfinder-preview/commit/1b7505c0a28aa794d49cf56bb197ad0ff5addad0): Release v1.29: staggered randomized launch podiums for 3 and 4 player climbs
+- 2026-12-15 — [a1568db4](https://github.com/RTF-Studios/wayfinder-preview/commit/a1568db4774a392ff6c56623c954f2676bb0ff62): v1.12 atmospheric lighting, foreground cloud banks, reduced flashes and cached distant artwork
+- 2026-12-15 — [353a1e52](https://github.com/RTF-Studios/wayfinder-preview/commit/353a1e52f686ef943f19be4aa6909fd0f9d0809f): v1.03 first optimization pass: cached fog textures and exact collision broad phase
+- 2026-12-16 — [ae17b3cd](https://github.com/RTF-Studios/wayfinder-preview/commit/ae17b3cd0f4b082c7f0982ad7bf572896c782f92): v1.35 bypass avatar body raster cache and reduce arena weather occlusion by one third
+- 2026-12-15 — [8559a214](https://github.com/RTF-Studios/wayfinder-preview/commit/8559a214bd33466d65e0fdd5680f5e73a4434056): v1.10 lock developer settings, zero initial gifts, repeatable developer credits, public account reset
+- 2026-12-15 — [a2450d62](https://github.com/RTF-Studios/wayfinder-preview/commit/a2450d62c0a4e7f81b678862e420c70ca7ac6b58): v1.06 Nemesis per-bot rolls in both climbing modes and cooperative AI targeting
+- 2026-12-15 — [2e93cb07](https://github.com/RTF-Studios/wayfinder-preview/commit/2e93cb0716e54b1b027c57dbe6f357fce67e89c8): v1.04 cache static costume artwork and local collision vertices; memoize deterministic storm hashes
+- 2026-12-15 — [c8048ef4](https://github.com/RTF-Studios/wayfinder-preview/commit/c8048ef4b52d0af90967c8a54e59af42f0b67146): v1.01 collision geometry cache, allocation reduction, culling, performance HUD and rideable supply balloon
+- 2026-12-09 — [4447d768](https://github.com/RTF-Studios/wayfinder-preview/commit/4447d7681fce2afc0e33ef2f6eb7c456d18a5321): Lower Santa beard and restore visible eyes
+- 2026-12-13 — [6be9da28](https://github.com/RTF-Studios/wayfinder-preview/commit/6be9da282a2d0de1e06850a9cf125584677c4d3f): Offer Santa Jump or Flappy Christmas and remove playable demo
+- 2026-12-14 — [15a6a979](https://github.com/RTF-Studios/wayfinder-preview/commit/15a6a979e7ebe413101ebc7740e3990db97bc6dd): Add v0.88 Save Santa and Race to the Sleigh competitive build
+- 2026-12-08 — [a70f9409](https://github.com/RTF-Studios/wayfinder-preview/commit/a70f9409a4026901ccabd06b087aa7085ed4f11f): v0.27: Santa aerial stunts and superhero impacts
+- 2026-12-08 — [68607ff7](https://github.com/RTF-Studios/wayfinder-preview/commit/68607ff7f5b50994ad54775c3c846d7634bb0c60): CS winter studio: reusable Santa Jump project guide and blueprint
+- 2026-12-10 — [a1f66ac3](https://github.com/RTF-Studios/wayfinder-preview/commit/a1f66ac398d9c8aec43be32d1b0a7321fdd892ea): Add full script visuals and strong nesting guides to Santa Jump project
+- 2026-12-08 — [0f64dbd4](https://github.com/RTF-Studios/wayfinder-preview/commit/0f64dbd4f3eb3752d2d62d74eb4048071098f303): Teach UML, introduce Santa Jump, improve starter artwork and sequence scripts
+- 2026-12-10 — [e161ba9d](https://github.com/RTF-Studios/wayfinder-preview/commit/e161ba9db694c8e3420f644bdb52228f442839fc): Align Santa Jump guide with approved playable teacher reference and corrected starter art
+- 2026-12-08 — [e357d719](https://github.com/RTF-Studios/wayfinder-preview/commit/e357d719e92e192c654a08545d162ec2150b3e27): Add animated cloud, rain and wind atmosphere to Santa Jump guide and starter
+- 2026-12-10 — [c0243748](https://github.com/RTF-Studios/wayfinder-preview/commit/c024374877baa8eb0f5fc8daa010b796acbe05f9): Replace CS Santa Jump block diagrams with actual TurboWarp SVG exports and clarify pseudocode nesting
+- 2026-12-08 — [89e91e91](https://github.com/RTF-Studios/wayfinder-preview/commit/89e91e91f08be4f582c6a55545a0a15f51270733): Revise Santa Jump project guide, embedded code-free starter and corrected CS log key
+- 2026-12-16 — [3d916998](https://github.com/RTF-Studios/wayfinder-preview/commit/3d91699893e59c9b1103f856eb3ee97c0c2dcb10): Standalone Supabase secure WebSocket relay connectivity prototype
+- 2026-12-16 — [42918811](https://github.com/RTF-Studios/wayfinder-preview/commit/429188117c6aa050060a230a2e011141057e4222): Relay phase 2 four-player host-authoritative platformer prediction and diagnostics
+- 2026-12-16 — [e5fbd488](https://github.com/RTF-Studios/wayfinder-preview/commit/e5fbd4884c5fe1db3af24eb81b239c8c353a25d6): Relay test 2 six-letter case-insensitive rooms and heartbeat diagnostics
+- 2026-12-16 — [996c1c66](https://github.com/RTF-Studios/wayfinder-preview/commit/996c1c6690ff5907161897bbfae4798aa4d9fa22): Relay 4 latest input state and reliable jump edges with host queue diagnostics
+
+## Current canonical release
+[v1.38](HoHoOhNo-v1.38.html) — source verified; detailed change history pending audit. Relay Test 4 is separate. Mutable play.html retired 2026-12-16. See [DEV-DISPATCH.md](DEV-DISPATCH.md) for roadmap and workflow.
