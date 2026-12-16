@@ -234,3 +234,6 @@ Captain requests 10–20% fewer presents across all difficulties. Proposed midpo
 
 ## 2026-12-16 — Spawn clutter persists (reopened, pending GO)
 Captain reports starting area still bloated after v1.41. Prior spawn cleanup insufficient in playtest. Audit all setup and runtime generation paths, not only staggered launch pairs. Target one necessary launch support per player and one present per staggered opening row, no surplus recovery or parallel presents in opening area. Combine with global density reduction; verify actual opening counts and reachability across modes. Cause not yet verified.
+
+## 2026-12-16 — Moving launch supports and seamless intro (pending GO)
+Captain requests launch presents drift like regular presents, and intro plays every game. Climbing intro should lead directly into Santa slamming into his actual moving launch present, reactive dip/rock, impact crouch and stand-up, then transfer control seamlessly without position/camera reset. Proposed synchronized multiplayer handoff after all participants land; include retries, preserve arena-specific starts unless Captain specifies otherwise. Ensure moving target tracking and safe landing, avoid pre-control damage or offscreen loss. Combine with spawn clutter and density work. No implementation yet.
