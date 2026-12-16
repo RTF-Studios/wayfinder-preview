@@ -237,3 +237,6 @@ Captain reports starting area still bloated after v1.41. Prior spawn cleanup ins
 
 ## 2026-12-16 — Moving launch supports and seamless intro (pending GO)
 Captain requests launch presents drift like regular presents, and intro plays every game. Climbing intro should lead directly into Santa slamming into his actual moving launch present, reactive dip/rock, impact crouch and stand-up, then transfer control seamlessly without position/camera reset. Proposed synchronized multiplayer handoff after all participants land; include retries, preserve arena-specific starts unless Captain specifies otherwise. Ensure moving target tracking and safe landing, avoid pre-control damage or offscreen loss. Combine with spawn clutter and density work. No implementation yet.
+
+## 2026-12-16 — Intro scope correction (pending GO)
+Supersedes multiplayer intro proposal: no cutscenes in local or online multiplayer unless Nemesis joins. Human multiplayer starts directly with synchronized controls on moving launch supports. Single-human climbing games, including CPU opponents and retries, play full landing intro every round (interpretation of local/online multiplayer distinction). Nemesis exception retained; online timing should be host-authoritative. No implementation yet.
