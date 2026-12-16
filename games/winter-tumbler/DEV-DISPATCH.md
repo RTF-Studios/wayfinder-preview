@@ -197,3 +197,7 @@ Commit messages are historical evidence, not independent gameplay test results. 
 
 ## Forward logging protocol
 Record each idea immediately with status, date, rationale, acceptance criteria and dependencies. Preserve rejected/deferred ideas and completed work. Each release records exact version, immutable URL, commit, changes, tests, limitations and next steps. Update this record and CHANGELOG.md together; never promote untested builds as stable.
+
+## 2026-12-16 — Challenge redesign (proposed, awaiting design approval)
+Captain playtest: difficulties 4 and 5 now too easy; excessive presents and alternate climbing methods remove satisfying frustration. Starting extra presents are cluttered. Requested direction: creative challenge rather than global difficulty inflation; approximately one present per starting row, stagger rows while retaining surplus fallback rows. Investigate platform density and equipment bypass frequency before tuning.
+Proposed ideas (not yet approved): procedural challenge sections (zigzag, long reach, crumbling staircase, safe/risky fork, recovery trap), alternating tension and relief, difficulty scaling through pattern frequency and complexity, selective durability and equipment balance. Preserve fun recovery mechanics and avoid arbitrary difficulty inflation. Acceptance: less starting clutter, meaningful route decisions, D4/D5 feel challenging again without unavoidable gaps or excessive punishment; verify by playtest. No gameplay changes made.
