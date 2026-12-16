@@ -225,3 +225,6 @@ Captain playtest v1.40: retain original flying-in/reappearing animation when a d
 
 ## 2026-12-16 — Spawn deck declutter (pending GO)
 Captain requests elimination of all extra presents in spawn deck. Preserve only necessary player launch supports; remove surplus opening platforms, use staggered single-present opening rows. Audit staggered launch setup and all player counts; preserve safe starts. Exact launch support layout to be verified. Hold during playtest.
+
+## 2026-12-16 — v1.41 experimental
+Captain GO for regeneration animation and spawn deck cleanup. Commit 0f5166f30b52d5c5137e6d4ec59036fc9695b61b; [play](https://rtf-studios.github.io/wayfinder-preview/games/winter-tumbler/HoHoOhNo-v1.41.html). Restored existing incoming animation for gliding replacements by removing render exclusion; removed unoccupied staggered launch platforms; first four normal rows exclude width-funded extras, which resume later. JS syntax passed. Browser playtest, moving-target animation handoff, launch reachability and all player counts unverified. Other backlog unchanged.
